@@ -259,3 +259,109 @@ button:focus-visible{outline-offset:-2px}
 #waiting button{padding:10px 15px;background:#fcfaf6;color:#153936}
 #waiting[hidden]{display:none}#waiting:not([hidden])+#space{opacity:0}
 @media(max-width:700px){#waiting{inset:48px 0 52px;font-size:14px}}
+/* English names, navigation and section controls */
+.help #language{border:1px solid #c7d3ce;padding:0 13px;color:#185c56;border-radius:22px;font-weight:650;font-size:14px}
+.help #language:hover{background:#e5eee9}
+html:lang(en) .brand{font-size:22px;letter-spacing:-.04em}
+html:lang(en) .brand span{font-size:15px;letter-spacing:0}
+html:lang(en) h1{font-size:clamp(23px,1.82vw,29px);line-height:1.19;letter-spacing:-.018em;text-wrap:balance}
+html:lang(en) h1.quiztitle{font-size:22px}
+html:lang(en) p,html:lang(en) li{line-height:1.55}
+html:lang(en) h2,html:lang(en) h3{letter-spacing:-.01em}
+html:lang(en) .tools,html:lang(en) .keyline{letter-spacing:0}
+html:lang(en) .tools.selectedName{max-width:46%;line-height:1.16}
+html:lang(en) .tag{font-size:13px}
+html:lang(en) .lay button{font-size:13px}
+html:lang(en) .sectionLabel{flex-wrap:wrap;gap:3px}
+html:lang(en) .sectionLabel h3{font-size:15px}
+html:lang(en) .pairsel button{line-height:1.24;text-wrap:balance;padding:8px 4px}
+html:lang(en) .pairinfo span{margin:2px 0 5px}
+html:lang(en) .pairinfo h3{font-size:15px}
+html:lang(en) .fact{line-height:1.25}
+html:lang(en) .tip.annotation{width:max-content;max-width:min(47%,166px);white-space:normal;text-wrap:balance;overflow-wrap:break-word;line-height:1.22;padding:6px 8px}
+html:lang(en) .note{line-height:1.53}
+html:lang(en) .help{gap:5px}
+html:lang(en) .brand,html:lang(en) nav button{white-space:nowrap}
+html:lang(en) #views button{padding-inline:clamp(9px,1.08vw,19px)}
+@media(min-width:861px) and (max-width:1190px){
+ html:lang(en) .brand span{display:none}
+}
+@media(max-width:1060px) and (min-width:701px){
+ nav{gap:6px}nav button{gap:5px;padding:0 5px;font-size:14px}
+ .help{gap:1px}.help button{padding:0 5px;min-width:34px}.help #language{padding:0 10px}
+ html:lang(en) #views button{padding-inline:8px;font-size:13px}
+ html:lang(en) .tools{font-size:13px}
+}
+@media(min-width:701px) and (max-width:900px) and (orientation:landscape),(min-width:861px) and (max-width:900px) {
+ nav button i{display:none}nav button{gap:0;font-size:14px}
+ html:lang(en) .brand{font-size:18px;gap:5px}
+ html:lang(en) .brand img{width:26px;height:26px}
+ html:lang(en) .tools.selectedName{font-size:12px;gap:5px}
+ html:lang(en) .tag{font-size:12px}
+}
+@media(max-width:860px) and (orientation:portrait),(max-width:700px){
+ .help #language{height:35px;font-size:13px;margin-right:4px;padding-inline:10px}
+ html:lang(en) .help{gap:0}
+ html:lang(en) .brand{font-size:20px}
+ html:lang(en) nav{grid-template-columns:1.1fr 1.14fr 1fr .65fr}
+ html:lang(en) nav button{font-size:clamp(12px,3.5vw,15px)}
+ html:lang(en) h1{font-size:22px}
+ html:lang(en) h1.quiztitle{font-size:19px}
+ html:lang(en) #views button{padding-inline:clamp(5px,1.8vw,13px);font-size:clamp(11.5px,3.3vw,13.5px)}
+ html:lang(en) .tag{font-size:12px;line-height:1.2;top:2px}
+ html:lang(en) .tools{font-size:12px}
+ html:lang(en) .selectedName span{display:none}
+ html:lang(en) .selectedName b:before{content:"FDI ";font-size:11px;color:#d5e6df;font-weight:550}
+ html:lang(en) .lay button{font-size:12.5px}
+ html:lang(en) .tip.annotation{font-size:12px;padding:5px}
+ html:lang(en) .answers button{line-height:1.26}
+}
+@media(max-width:510px){html:lang(en) .brand span{display:none}}
+@media(max-width:390px){
+ .help button{min-width:34px;padding:0 5px}.help #language{margin-right:3px}
+ .brand{gap:6px}.brand span{font-size:13px;padding-left:9px}
+ html:lang(en) .keyline{font-size:10.7px}
+ html:lang(en) .keyline button{font-size:11px}
+ html:lang(en) .tabs button,html:lang(en) .ghost{padding-inline:6px;gap:4px;font-size:12px}
+ html:lang(en) .tag{font-size:11px}
+}
+@media(max-width:359px){
+ header{padding-inline:9px}.help #language{font-size:12px;padding-inline:8px}
+ .brand span{display:none}
+ html:lang(en) #views button{padding-inline:4px;font-size:11px}
+ html:lang(en) .keyline{font-size:10px}
+ html:lang(en) .charttools button{font-size:10.5px;gap:3px}
+ html:lang(en) .tabs button,html:lang(en) .ghost{font-size:11px}
+ html:lang(en) .tabs b{font-size:10px}
+ html:lang(en) .lay button{font-size:11px}
+ html:lang(en) .tag{max-width:100%;white-space:normal;text-align:center}
+ html:lang(en) .tag b{display:block}
+ html:lang(en) .tag{top:0}
+ html:lang(en) .tools{font-size:11.5px}
+ html:lang(en) .hero{padding-inline:10px}
+}
+@media(min-width:701px) and (max-width:760px) and (orientation:landscape){
+ nav button{font-size:13px;padding-inline:3px}
+ .brand img{width:24px;height:24px}
+ html:lang(en) #views button{padding-inline:6px}
+ html:lang(en) .tag{font-size:11px}
+}
+/* Keep comparison labels below the dentition selector in both languages. */
+body[data-tab=pair] #space{top:70px}
+body[data-tab=pair] .tag{top:3px}
+@media(max-height:810px) and (min-width:861px),(max-width:1150px){body[data-tab=pair] #space{top:62px}}
+@media(max-width:1000px) and (min-width:701px) and (orientation:landscape){body[data-tab=pair] #space{top:48px}}
+@media(max-width:860px) and (orientation:portrait),(max-width:700px){body[data-tab=pair] #space{top:52px}}
+@media(max-height:510px) and (min-width:701px){body[data-tab=pair] #space{top:48px}}
+@media(max-width:359px){html:lang(en) .tag b{display:inline}html:lang(en) .tag{font-size:10.5px}}
+@media(max-width:359px){
+ html:lang(en) .tag .tagName{display:none}
+ html:lang(en) .tag b{white-space:nowrap;font-size:12px}
+}
+@media(max-width:860px) and (orientation:portrait),(max-width:700px){
+ .brand,.help{height:51px}
+}
+html:lang(en) .lay button[data-mode="long"]{letter-spacing:-.025em}
+@media(max-width:350px),(min-width:701px) and (max-width:1000px) and (orientation:landscape){
+ html:lang(en) .lay button[data-mode="long"]{font-size:10.8px}
+}

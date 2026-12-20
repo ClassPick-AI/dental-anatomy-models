@@ -52,8 +52,47 @@ const term={
  mlc:['近心舌側根管','Mesiolingual canal','同在近心根裡，這一條更靠舌側，簡稱 ML。橫切面能把兩個管腔分開。',[3.08,-5.8,-1.75],'#b83932'],
  dc:['遠心根管','Distal canal','本例的遠心根只有一條根管，頰舌方向略寬。其他個體的遠心根也可能有兩條。',[-2.78,-5.8,-.35],'#b83932']
 };
-const modes={outer:['外形','tooth'],long:['縱切','long'],cross:['橫切','cross'],pulp:['髓腔','pulp']};
-const angles={home:['立體',-.39,.395],buccal:['頰側',0,0],lingual:['舌側',Math.PI,0],mesial:['近心',Math.PI/2,0],distal:['遠心',-Math.PI/2,0],top:['咬合面',0,Math.PI/2]};
+const t46=(zh,en)=>Locale.t(zh,en);
+const termDescriptions={
+ crown:'Enamel covers the anatomical crown. Switch to the occlusal view and count three cusps on the buccal side and two on the lingual side.',
+ cej:'The cementoenamel junction (CEJ) curves around the neck of the tooth. A color change marks it here. Cementum has no separate layer.',
+ mr:'This root lies closer to the dental midline. In the mesial view, note its buccolingual width. It contains two canals in this model.',
+ dr:'This root lies farther from the midline, below the small distal cusp. Here it has a rounder contour and a single distal canal.',
+ fork:'The root trunk divides into mesial and distal roots here. A tooth can have more canals than roots.',
+ mb:'The broad-based buccal cusp nearest the midline. Cross the mesiobuccal groove in a distal direction to find the distobuccal cusp.',
+ db:'This cusp lies between the two buccal grooves. The smaller distal cusp lies farther back.',
+ d:'The fifth and smallest cusp sits slightly toward the buccal side. The distobuccal groove separates it from the distobuccal cusp.',
+ ml:'This is the tallest cusp in this model. From the buccal side, look for its tip above the buccal cusps.',
+ dl:'The lingual groove separates this cusp from the mesiolingual cusp. The lingual cusps are usually sharper than the buccal cusps.',
+ cg:'Follow the zigzag path from the mesial fossa to the distal fossa. The mesiobuccal and lingual grooves meet it at different points.',
+ bg:'This groove separates the mesiobuccal and distobuccal cusps and extends onto the buccal surface. Shading makes the fissures look darker.',
+ dg:'This buccal groove separates the distobuccal cusp from the smaller distal cusp.',
+ lg:'This groove extends from the central groove toward the tongue and separates the two lingual cusps.',
+ enamel:'The outer layer of the crown thins toward the cervical region. It usually appears brighter in the simulated X-ray.',
+ dentin:'Dentin lies beneath the enamel and forms most of the root. In section, the golden area surrounds the pulp space.',
+ chamber:'The wider part of the pulp space within the crown. Pulp horns project toward the cusps. The chamber opens into the root canals.',
+ horn:'A projection of the pulp chamber toward a cusp. This model shows five horns. Their shape varies with age and tooth wear.',
+ mbc:'The mesiobuccal (MB) canal lies closer to the cheek within the mesial root. In a buccal projection it may overlap the mesiolingual canal.',
+ mlc:'The mesiolingual (ML) canal lies closer to the tongue within the mesial root. A cross section shows both canal lumens separately.',
+ dc:'The distal root here contains one canal that is slightly wider buccolingually. Other distal roots can contain two canals.'
+};
+const labelAbbr={cej:'CEJ',mb:'MB cusp',db:'DB cusp',ml:'ML cusp',dl:'DL cusp',cg:'Central groove',bg:'MB groove',dg:'DB groove',lg:'L groove',mbc:'MB canal',mlc:'ML canal',dc:'D canal'};
+const labelTiny={mr:'M root',dr:'D root',d:'D cusp',cg:'Central gr.',horn:'Pulp horn',chamber:'Chamber'};
+const name46=id=>term[id][Locale.en?1:0],description46=id=>t46(term[id][2],termDescriptions[id]);
+const rowName=id=>Locale.en?name46(id):name46(id)+'<span lang="en">'+term[id][1]+'</span>';
+function labelText(id,small,w){
+ if(!Locale.en)return name46(id);
+ if(!small)return id==='cej'?'CEJ':name46(id);
+ if(w<420&&labelTiny[id])return labelTiny[id];
+ return labelAbbr[id]||name46(id)
+}
+function translatedModes(){
+ return {outer:[t46('外形','Surface'),'tooth'],long:[t46('縱切','Long axis'),'long'],cross:[t46('橫切','Cross'),'cross'],pulp:[t46('髓腔','Pulp'),'pulp']}
+}
+function translatedAngles(){
+ return {home:[t46('立體','3D'),-.39,.395],buccal:[t46('頰側','Buccal'),0,0],lingual:[t46('舌側','Lingual'),Math.PI,0],mesial:[t46('近心','Mesial'),Math.PI/2,0],distal:[t46('遠心','Distal'),-Math.PI/2,0],top:[t46('咬合面','Occlusal'),0,Math.PI/2]}
+}
+let modes=translatedModes(),angles=translatedAngles();
 const camera=new Stage($('screen'));
 let tab='atlas',mode='outer',view='home',cut=0,selected='',visible=true,custom=false,points=[],pinList=[],timer=0,tracking=0;
 let step=0,angle=0,reply='',q=0,answer='',score=0,missed=[],grooves=false;
@@ -88,6 +127,15 @@ function termSet(){
  return ['crown','cej','mr','dr','fork']
 }
 const content=()=>{
+ if(Locale.en){
+  if(mode==='long')return ['Longitudinal section','Move the plane from buccal to lingual through the pulp chamber. When a canal disappears, which side of the plane is it on?'];
+  if(mode==='cross')return ['Cross section','Look down from the occlusal surface, with buccal at the bottom. Move from crown to apex and watch one chamber divide into three canals.'];
+  if(mode==='pulp')return ['Two roots, three canals','Start in the buccal view, then turn toward the mesial surface. Watch the two mesial canals come into view separately.'];
+  if(view==='top')return grooves?['Developmental grooves','Trace the central groove as it zigzags distally. Two buccal grooves and one lingual groove separate the five cusps.']:['Five cusps','Find three buccal and two lingual cusps. Start with the smallest, the distal cusp, then trace the grooves to distinguish the other four.'];
+  if(view==='lingual')return ['Orient the lingual view','The mesial root is now on the left. Look for the lingual groove between the two lingual cusps.'];
+  if(view==='mesial'||view==='distal')return ['Compare root widths','Switch between the mesial and distal views. Which root is wider buccolingually?'];
+  return ['Crown and roots','Viewed from the patient’s right cheek, mesial is to the right and distal to the left. Select the labels to compare the two roots.']
+ }
  if(mode==='long')return ['從頰側往舌側切','移動切面穿過髓室。某條根管消失時，想想它會在切面的哪一側。'];
  if(mode==='cross')return ['從牙冠往根尖切','從咬合面往下看，頰側在下方。移動切面，看一個髓室如何分成三個管腔。'];
  if(mode==='pulp')return ['兩根三管的例子','從頰側看，再轉向近心。近心的兩條管道會漸漸分開。'];
@@ -98,41 +146,48 @@ const content=()=>{
 };
 function slider(){
  const cross=mode==='cross';
- return '<div class="readout"><span>'+(cross?'根尖':'舌側')+'</span><output id="level" for="depth"></output><span>'+(cross?'牙冠':'頰側')+'</span></div><input aria-label="移動'+modes[mode][0]+'切面" type="range" id="depth" min="'+(cross?'-11.8':'-3.6')+'" max="'+(cross?'5.9':'3.6')+'" value="'+cut+'" step="0.02">'
+ const label=t46('移動'+modes[mode][0]+'切面',cross?'Move the cross section':'Move the longitudinal section');
+ return '<div class="readout"><span>'+(cross?t46('根尖','Apex'):t46('舌側','Lingual'))+'</span><output id="level" for="depth"></output><span>'+(cross?t46('牙冠','Crown'):t46('頰側','Buccal'))+'</span></div><input aria-label="'+label+'" type="range" id="depth" min="'+(cross?'-11.8':'-3.6')+'" max="'+(cross?'5.9':'3.6')+'" value="'+cut+'" step="0.02">'
 }
 function updateLevel(){
  if(!$('level'))return;
  const num=+cut.toFixed(1),pos=mode==='cross'?(num>0?'冠方':'根方'):(num>0?'頰側':'舌側');
- $('level').textContent=(mode==='cross'?'牙頸參考面':'中央參考面')+(num===0?'':'往'+pos+' '+Math.abs(num).toFixed(1)+' mm')
+ const ref=mode==='cross'?'Cervical plane':'Midplane',direction=mode==='cross'?(num>0?'coronal':'apical'):(num>0?'buccal':'lingual');
+ $('level').textContent=t46((mode==='cross'?'牙頸參考面':'中央參考面')+(num===0?'':'往'+pos+' '+Math.abs(num).toFixed(1)+' mm'),num===0?ref:Math.abs(num).toFixed(1)+' mm '+direction);
+ $('depth').setAttribute('aria-valuetext',$('level').textContent)
 }
 function rows(){
  return termSet().map(id=>{
- const [zh,en,desc,,c]=term[id];
- return '<button data-key="'+id+'" class="piece '+(selected===id?'active':'')+'" aria-expanded="'+(selected===id)+'"><b class="swatch" style="--sw:'+(c||'#e8b478')+'"></b>'+zh+'<span lang="en">'+en+'</span>'+ic('right')+'</button>'+(selected===id?'<div class="note">'+desc+'</div>':'')
+ const c=term[id][4];
+ return '<button data-key="'+id+'" class="piece '+(selected===id?'active':'')+'" aria-expanded="'+(selected===id)+'"><b class="swatch" style="--sw:'+(c||'#e8b478')+'"></b>'+rowName(id)+ic('right')+'</button>'+(selected===id?'<div class="note">'+description46(id)+'</div>':'')
  }).join('')
 }
 function panel(){
  if(tab==='quiz')return quizPanel();
  if(tab==='film')return filmPanel();
  let [heading,sentence]=content();
- $('panel').innerHTML='<div class="spread"><h2>觀察方式</h2></div><div class="layers">'+
- Object.entries(modes).map(([id,[name,k]])=>'<button data-mode="'+id+'" aria-pressed="'+(mode===id)+'">'+ic(k)+name+'</button>').join('')+'</div>'+
- (mode==='long'||mode==='cross'?slider():'')+'<div class="spread"><h2>'+heading+'</h2>'+(mode==='outer'&&view==='top'?'<button id="grooves" class="link">'+(grooves?'看牙尖':'看溝裂')+ic('arrow')+'</button>':'')+'</div><p class="summary">'+sentence+'</p><div id="terms">'+rows()+'</div>'+
- (mode==='pulp'?'<div class="note"><b>解剖變異</b>　近心兩管可合流，也可能出現近心中央根管或額外的遠心舌側牙根。此處只呈現一種形態。</div>':'')+
- '<button class="next" data-tab="film"><div>兩個牙根就只有兩條根管嗎？<span>開始 X 光對照</span></div>'+ic('arrow')+'</button>';
+ const layerNames={outer:'External anatomy',long:'Longitudinal section',cross:'Cross section',pulp:'Pulp cavity'};
+ $('panel').innerHTML='<div class="spread"><h2>'+t46('觀察方式','Anatomy views')+'</h2></div><div class="layers">'+
+ Object.entries(modes).map(([id,[name,k]])=>'<button data-mode="'+id+'" aria-label="'+t46(name,layerNames[id])+'" title="'+t46(name,layerNames[id])+'" aria-pressed="'+(mode===id)+'">'+ic(k)+name+'</button>').join('')+'</div>'+
+ (mode==='long'||mode==='cross'?slider():'')+'<div class="spread"><h2>'+heading+'</h2>'+(mode==='outer'&&view==='top'?'<button id="grooves" class="link">'+(grooves?t46('看牙尖','Show cusps'):t46('看溝裂','Show grooves'))+ic('arrow')+'</button>':'')+'</div><p class="summary">'+sentence+'</p><div id="terms">'+rows()+'</div>'+
+ (mode==='pulp'?'<div class="note">'+t46('<b>解剖變異</b>　近心兩管可合流，也可能出現近心中央根管或額外的遠心舌側牙根。此處只呈現一種形態。','<b>Anatomical variation</b> The two mesial canals can merge. Other variants include a middle mesial canal or an additional distolingual root. This model illustrates one pattern.')+'</div>':'')+
+ '<button class="next" data-tab="film"><div>'+t46('兩個牙根就只有兩條根管嗎？<span>開始 X 光對照</span>','Do two roots mean two canals?<span>Compare simulated X-rays</span>')+'</div>'+ic('arrow')+'</button>';
  updateLevel()
 }
 function frameTitle(){
- $('viewtitle').innerHTML=ic(tab==='film'?'film':tab==='quiz'?'test':'cube')+(tab==='film'?'單牙 X 光 · 教學模擬':tab==='quiz'?'46 · '+(questions[q]?.title||'完成自測'):'FDI 46　/　'+(custom?'自由視角':view==='home'?modes[mode][0]+'觀察':angles[view][0]+(view==='top'?'':'面')));
- $('hide').hidden=tab!=='atlas';$('hide').setAttribute('aria-label',visible?'隱藏標示':'顯示標示');$('hide').setAttribute('aria-pressed',visible);$('hide').innerHTML=ic(visible?'eye':'shut')+(visible?'隱藏標示':'顯示標示');
+ const modeName={outer:'Surface',long:'Longitudinal',cross:'Cross section',pulp:'Pulp cavity'};
+ const curView=custom?t46('自由視角','Free view'):view==='home'?t46(modes[mode][0]+'觀察',modeName[mode]):angles[view][0]+t46(view==='top'?'':'面','');
+ $('viewtitle').innerHTML=ic(tab==='film'?'film':tab==='quiz'?'test':'cube')+(tab==='film'?t46('單牙 X 光 · 教學模擬','Simulated X-ray · FDI 46'):tab==='quiz'?'46 · '+(questions[q]?.title||t46('完成自測','Quiz complete')):t46('FDI 46　/　','46 / ')+curView);
+ const label=visible?t46('隱藏標示','Hide labels'):t46('顯示標示','Show labels');
+ $('hide').hidden=tab!=='atlas';$('hide').setAttribute('aria-label',label);$('hide').title=label;$('hide').setAttribute('aria-pressed',visible);$('hide').innerHTML=ic(visible?'eye':'shut')+label;
 }
 function controls(){
  frameTitle();
- $('views').innerHTML=tab==='film'?'<button data-angle="0" aria-pressed="'+(angle===0)+'">正投影</button><button data-angle="27" aria-pressed="'+(angle===27)+'">偏轉 27°</button><button data-cam="reset">'+ic('reset')+'重設</button>':
+ $('views').innerHTML=tab==='film'?'<button data-angle="0" aria-pressed="'+(angle===0)+'">'+t46('正投影','Straight')+'</button><button data-angle="27" aria-pressed="'+(angle===27)+'">'+t46('偏轉 27°','Oblique 27°')+'</button><button data-cam="reset">'+ic('reset')+t46('重設','Reset')+'</button>':
  Object.entries(angles).map(([k,[title]])=>'<button data-view="'+k+'" aria-pressed="'+(!custom&&view===k)+'">'+(k==='home'?ic('cube'):'')+title+'</button>').join('');
- $('tip').innerHTML=tab==='film'?step<2?'同模型生成的投影 · 無病人影像':'水平虛線對應右側切面'+(step===3?' · 可調整高度':''):ic('spin')+'拖曳旋轉　·　滾輪或雙指縮放　·　點選結構';
+ $('tip').innerHTML=tab==='film'?step<2?t46('同模型生成的投影 · 無病人影像','Model projection · No patient images'):t46('水平虛線對應右側切面'+(step===3?' · 可調整高度':''),'Dashed line marks the section'+(step===3?' · Slide to adjust':'')):ic('spin')+t46('拖曳旋轉　·　滾輪或雙指縮放　·　點選結構','Drag to rotate · Scroll or pinch to zoom · Tap to explore');
  if(tab==='quiz'&&q<questions.length){
- $('views').innerHTML='<button data-cam="reset">'+ic('reset')+'回到出題視角</button>'
+ $('views').innerHTML='<button data-cam="reset">'+ic('reset')+t46('回到出題視角','Restore quiz view')+'</button>'
  }
 }
 // For sections find points on the actual intersecting tissue instead of leaving floating pins.
@@ -182,13 +237,13 @@ function compass(){
    s+='<path d="M0 0L'+x*17*w+' '+y*17*w+'" stroke="#b7d1ca" stroke-opacity=".72"/><text text-anchor="middle" font-family="Arial" font-size="11" x="'+x*27*w+'" y="'+(y*27*w+4)+'" fill="'+(w>0?'#f6f9f2':'#b0c9c4')+'">'+(w>0?pos:neg)+'</text>'
   }
  }
- $('direction').title='M 近心 · D 遠心 · B 頰側 · L 舌側 · O 咬合面 · A 根尖';
+ $('direction').title=t46('M 近心 · D 遠心 · B 頰側 · L 舌側 · O 咬合面 · A 根尖','M Mesial · D Distal · B Buccal · L Lingual · O Occlusal · A Apical');
  $('direction').innerHTML=s+'<circle r="2.5" fill="#ff906c"/></svg>'
 }
 function place(){
  const active=tab==='atlas'&&selected;
  $('focus').hidden=!active;
- if(active)$('focus').innerHTML='<b>'+term[selected][0]+'<span>'+term[selected][1]+'</span></b><p>'+term[selected][2]+'</p>';
+ if(active)$('focus').innerHTML='<b>'+rowName(selected)+'</b><p>'+description46(selected)+'</p>';
  compass();
  const w=$('model').clientWidth,h=$('model').clientHeight,small=w<720||h<350,exercise=tab==='quiz'&&!answer;
  const quiz=tab==='quiz';
@@ -208,7 +263,7 @@ function place(){
   let letter=quiz?letters[i]:'';
   if(quiz&&answer)letter=questions[q].correct===id?'✓':answer===id?'×':letters[i];
   if(tab!=='film'&&(quiz||isSel||!small||!custom))
-   dots.push('<button tabindex="-1" data-key="'+id+'" class="anchor '+(isSel?'active ':'')+(quiz?'letter ':'')+(quiz&&answer?(id===questions[q].correct?'yes':id===answer?'no':''):'')+'" aria-label="'+(quiz?'位置 '+letters[i]:term[id][0])+'" style="left:'+x+'px;top:'+y+'px">'+letter+'</button>');
+   dots.push('<button tabindex="-1" data-key="'+id+'" class="anchor '+(isSel?'active ':'')+(quiz?'letter ':'')+(quiz&&answer?(id===questions[q].correct?'yes':id===answer?'no':''):'')+'" aria-label="'+(quiz?t46('位置 ','Marker ')+letters[i]:name46(id))+'" style="left:'+x+'px;top:'+y+'px">'+letter+'</button>');
   if(exercise||tab==='film'||custom&&!isSel||camera.scale>1.48&&!isSel||quiz&&small&&id!==questions[q].correct)continue;
   let side=+(x>=w*.5);
   if(mode==='outer'&&view==='top'&&['d','dl','db','dg'].includes(id))side=0;
@@ -222,8 +277,14 @@ function place(){
   let last=0;
   for(let j=0;j<L;j++){
    const {id,x,y,isSel}=g[j];
-   const [zh,en]=term[id];
+   const [zh,en]=term[id],text=labelText(id,small,w);
    let labelWidth=small?(zh.length*13+10):Math.max(zh.length*16+18,Math.min(en.length*6.9+16,175));
+   if(Locale.en){
+    const measure=camera.ctx;
+    measure.save();measure.font='600 '+(small?13:15)+'px -apple-system, BlinkMacSystemFont, sans-serif';
+    labelWidth=Math.ceil(measure.measureText(text).width)+(small?10:20);
+    measure.restore()
+   }
    const margin=small?Math.min(22,w*.016):Math.min(w*.09,110);
    let edge=side?w-margin-labelWidth:margin+labelWidth;
    if(!small)edge=side?Math.min(Math.max(edge,x+32),w-labelWidth-6):Math.max(Math.min(edge,x-32),labelWidth+6);
@@ -236,7 +297,7 @@ function place(){
    }
    const join=edge+(side?-1:1)*Math.min(Math.abs(edge-x)*.55,small?18:48);
    paths.push('<path d="M'+x+' '+y+'L'+join+' '+cy+'H'+edge+'" fill="none" stroke="'+(isSel?'#ff986c':'#d2e6df')+'" stroke-width="'+(isSel?1.8:1.15)+'" stroke-opacity=".85"/>');
-   names.push('<button data-key="'+id+'" class="label '+(isSel?'active':'')+'" style="'+(side?'left:'+edge:'right:'+(w-edge))+'px;top:'+cy+'px;transform:translateY(-50%);align-items:'+(side?'start':'end')+'">'+zh+(small?'':'<span lang="en">'+en+'</span>')+'</button>')
+   names.push('<button data-key="'+id+'" class="label '+(isSel?'active':'')+(small?' compact':'')+'" aria-label="'+name46(id)+'" title="'+name46(id)+'" style="'+(side?'left:'+edge:'right:'+(w-edge))+'px;top:'+cy+'px;transform:translateY(-50%);align-items:'+(side?'start':'end')+'">'+text+(small||Locale.en?'':'<span lang="en">'+en+'</span>')+'</button>')
   }
  }
  $('pins').innerHTML='<svg class="leaders" aria-hidden="true">'+paths.join('')+'</svg>'+names.join('')+dots.join('')
@@ -355,13 +416,21 @@ screen46.addEventListener('keydown',e=>{
  else if(['+','=','-'].includes(e.key))scaleBy(e.key==='-'?1/1.18:1.18);
  else return;e.preventDefault()
 });
-const questions=[
+const originalQuestions=[
  {mode:'outer',view:'buccal',title:'辨認牙根',ask:'哪個標記是近心根？',list:['dr','cej','mr'],correct:'mr',why:'患者右下 46 從頰側看，近心在畫面右方。這一根在頰舌方向較寬。'},
  {mode:'outer',view:'top',title:'咬合面',ask:'找出最小的遠心尖',list:['ml','d','db','mb','dl'],correct:'d',why:'畫面下方是頰側。沿牙弓往遠心看，小牙尖位於遠心頰溝的另一側。'},
  {mode:'long',view:'home',title:'牙體組織',ask:'哪一層同時構成牙冠和牙根的大部分？',list:['enamel','chamber','dc','dentin'],correct:'dentin',why:'牙本質包圍髓腔，從牙冠延伸到牙根。琺瑯質覆蓋解剖牙冠。'},
  {mode:'cross',view:'top',title:'近心根橫切',ask:'哪一個是近心舌側根管？',list:['mlc','dc','mbc'],correct:'mlc',why:'從咬合面看，近心在右、舌側在上。同一根裡，靠舌側的管腔就是 ML。'},
  {mode:'outer',view:'top',title:'發育溝',ask:'哪一條溝分隔遠心頰尖與遠心尖？',list:['bg','lg','dg','cg'],correct:'dg',why:'兩個頰溝中，更靠小遠心尖的是遠心頰溝。它把遠心頰尖與遠心尖分開。'}
 ];
+const questionsEn=[
+ ['Root anatomy','Which marker identifies the mesial root?','In a buccal view of tooth 46, mesial is to the right. The mesial root is broader buccolingually.'],
+ ['Occlusal view','Find the smallest cusp, the distal cusp','Buccal is at the bottom. Follow the arch distally. The small cusp lies just beyond the distobuccal groove.'],
+ ['Dental tissues','Which tissue forms most of both the crown and the root?','Dentin surrounds the pulp space and extends from the crown into the root. Enamel covers the anatomical crown.'],
+ ['Mesial root','Which is the mesiolingual canal?','In this occlusal view, mesial is to the right and lingual is at the top. The canal closer to the tongue in the mesial root is the ML canal.'],
+ ['Grooves','Which groove separates the distobuccal cusp from the distal cusp?','Of the two buccal grooves, the distobuccal groove lies closer to the small distal cusp. It separates that cusp from the distobuccal cusp.']
+].map(([title,ask,why],i)=>({...originalQuestions[i],title,ask,why}));
+let questions=t46(originalQuestions,questionsEn);
 function restartQuiz(){q=0;score=0;missed=[];loadQ()}
 function loadQ(){
  answer='';
@@ -379,35 +448,52 @@ const progress=(n,total)=>'<div class="progress">'+Array.from({length:total},(_,
 function quizPanel(){
  const t=questions[q];
  if(!t){
-  $('viewtitle').innerHTML=ic('test')+'FDI 46 · 完成自測';
-  $('panel').innerHTML='<div class="task"><div class="questionhead">自測結果</div><h2>答對 '+score+' / '+questions.length+' 題</h2><p class="summary">'+(missed.length?'再看一次這些位置，說出判斷的方向或組織線索。':'換到舌側觀察，說說看為什麼近心根改在左側。')+'</p>'+
-   missed.map(i=>'<button class="piece" data-review="'+i+'">'+questions[i].title+'<span>'+term[questions[i].correct][0]+'</span>'+ic('arrow')+'</button>').join('')+
-   primary('again','再測一次')+'<button class="link" data-tab="atlas">返回 3D 探索</button></div>';return
+  $('viewtitle').innerHTML=ic('test')+'FDI 46 · '+t46('完成自測','Quiz complete');
+  const result=t46('答對 '+score+' / '+questions.length+' 題',score+' of '+questions.length+' correct');
+  const advice=missed.length?t46('再看一次這些位置，說出判斷的方向或組織線索。','Review each structure. Which feature or orientation clue helps you identify it?'):t46('換到舌側觀察，說說看為什麼近心根改在左側。','Switch to the lingual view and explain why the mesial root now appears on the left.');
+  $('panel').innerHTML='<div class="task"><div class="questionhead">'+t46('自測結果','Quiz results')+'</div><h2>'+result+'</h2><p class="summary">'+advice+'</p>'+
+   missed.map(i=>'<button class="piece" data-review="'+i+'">'+questions[i].title+'<span>'+name46(questions[i].correct)+'</span>'+ic('arrow')+'</button>').join('')+
+   primary('again',t46('再測一次','Try again'))+'<button class="link" data-tab="atlas">'+t46('返回 3D 探索','Back to the 3D model')+'</button></div>';return
  }
  const good=answer===t.correct;
- $('panel').innerHTML='<div class="task"><div class="questionhead">遮標自測　'+(q+1)+' / '+questions.length+'<span>答對 '+score+' 題</span></div>'+progress(q,questions.length)+'<h2>'+t.ask+'</h2>'+
- (answer?'<div class="feedback '+(good?'':'miss')+'" role="status"><b>'+(good?'答對了':'你選到'+term[answer][0]+'，再看打勾處')+'</b>'+letters[t.list.indexOf(t.correct)]+'　'+term[t.correct][0]+' · '+term[t.correct][1]+'<br>'+t.why+'</div>'+primary('nextQ',q===questions.length-1?'查看結果':'下一題'):
- '<p class="summary">點選模型上的字母，或在下方作答。</p><div class="switches">'+t.list.map((id,i)=>'<button data-key="'+id+'">'+letters[i]+'</button>').join('')+'</div>')+
- '<button id="again" class="link">重新自測</button></div>'
+ const feedback=!answer?'':good?t46('答對了','Correct'):t46('你選到'+name46(answer)+'，再看打勾處','You chose the '+name46(answer).toLowerCase()+'. Check the marked answer.');
+ const solution=letters[t.list.indexOf(t.correct)]+t46('　'+term[t.correct][0]+' · ',' · ')+term[t.correct][1];
+ $('panel').innerHTML='<div class="task"><div class="questionhead">'+t46('遮標自測　','Quiz ')+(q+1)+' / '+questions.length+'<span>'+t46('答對 '+score+' 題',score+' correct')+'</span></div>'+progress(q,questions.length)+'<h2>'+t.ask+'</h2>'+
+ (answer?'<div class="feedback '+(good?'':'miss')+'" role="status"><b>'+feedback+'</b>'+solution+'<br>'+t.why+'</div>'+primary('nextQ',q===questions.length-1?t46('查看結果','See results'):t46('下一題','Next question')):
+ '<p class="summary">'+t46('點選模型上的字母，或在下方作答。','Choose a letter on the model or select one below.')+'</p><div class="switches">'+t.list.map((id,i)=>'<button data-key="'+id+'">'+letters[i]+'</button>').join('')+'</div>')+
+ '<button id="again" class="link">'+t46('重新自測','Restart quiz')+'</button></div>'
 }
 function filmOverlay(){
  $('rx').src=angle===0?'film.png':'shift.png';
  $('filmOverlay').innerHTML=step===0?
- ['A','B'].map((letter,i)=>'<button data-rx="'+i+'" class="letter anchor" style="left:'+(i?72:29)+'%;top:60%" aria-label="影像位置 '+letter+'">'+letter+'</button>').join(''):
- step===1?'<div class="box"></div>':'<div class="scanline" style="top:'+((8.8-cut)/24.2*100)+'%"><b>切面</b></div>'
+ ['A','B'].map((letter,i)=>'<button data-rx="'+i+'" class="letter anchor" style="left:'+(i?72:29)+'%;top:60%" aria-label="'+t46('影像位置 ','Image marker ')+letter+'">'+letter+'</button>').join(''):
+ step===1?'<div class="box"></div>':'<div class="scanline" style="top:'+((8.8-cut)/24.2*100)+'%"><b>'+t46('切面','Slice')+'</b></div>'
 }
 function filmPanel(){
  filmOverlay();
- let out='<div class="task"><div class="questionhead">影像任務　'+(Math.min(step,2)+1)+' / 3<span>FDI 46</span></div>'+progress(Math.min(step,2),3);
- if(step===0)out+='<h2>哪一側是近心根？</h2><p class="summary">從患者右頰往舌側看。先認出牙冠，再沿牙頸往下找兩個牙根。</p><div class="choices"><button class="choice" data-rx="0"><em>A</em>畫面左側</button><button class="choice" data-rx="1"><em>B</em>畫面右側</button></div>'+(reply?'<div class="feedback miss" role="status"><b>這是遠心根</b>右下 46 的近心方向朝向前牙，也就是這張圖的右側。再試一次。</div>':'');
- if(step===1)out+='<h2>一道暗影代表一條根管嗎？</h2><p class="summary">你找到了近心根。看框內的縱向暗影，只看這個方向，能確定根管數嗎？</p>'+
- (reply?'<div class="feedback '+(reply==='2'?'':'miss')+'" role="status"><b>'+(reply==='2'?'判斷正確':'證據還不夠')+'</b>不同深度的結構可能投影到同一位置。換成橫切面，找找頰側和舌側。</div>'+primary('verify','切開同一高度核對'):
- '<div class="choices">'+['可以，只有一條','可以，一定有兩條','無法確定，管影可能重疊'].map((s,i)=>'<button class="choice" data-rx="'+i+'">'+s+'</button>').join('')+'</div>');
- if(step===2)out+='<h2>近心根裡有幾個管腔？</h2><p class="summary">右圖從咬合面往根尖看。左圖虛線標出同一高度。只數近心根裡的紅色截面。</p>'+
- '<div class="switches">'+['一個','兩個','三個'].map((s,i)=>'<button data-rx="'+i+'">'+s+'</button>').join('')+'</div>'+(reply?'<div class="feedback miss" role="status">先找畫面右方較寬的近心根。只看這一根裡彼此分開的紅色區域。</div>':'');
- if(step===3)out+='<h2>近心兩管，遠心一管</h2><p class="summary">這個高度的近心根有兩個管腔，從頰側投影時兩道影子重疊。試著偏轉 27°，再拖動切面比較。</p>'+slider()+
- '<div class="feedback" role="status"><b>換一顆牙也會一樣嗎？</b>本例兩根三管。有些近心根管會合流，遠心根也可能有兩管。單張投影或單一切面都無法代表完整路徑。</div>'+primary('trace','旋轉查看完整髓腔');
- $('panel').innerHTML=out+'<button id="againFilm" class="link">重做影像任務</button></div>';updateLevel()
+ let out='<div class="task"><div class="questionhead">'+t46('影像任務　','X-ray exercise ')+(Math.min(step,2)+1)+' / 3<span>FDI 46</span></div>'+progress(Math.min(step,2),3);
+ const prompt=(heading,body)=>'<h2>'+heading+'</h2><p class="summary">'+body+'</p>';
+ const feedback=(title,body,wrong=false)=>'<div class="feedback'+(wrong?' miss':'')+'" role="status">'+(title?'<b>'+title+'</b>':'')+body+'</div>';
+ if(step===0){
+  out+=prompt(t46('哪一側是近心根？','Which side shows the mesial root?'),t46('從患者右頰往舌側看。先認出牙冠，再沿牙頸往下找兩個牙根。','Look from the patient’s right cheek toward the tongue. Identify the crown and follow the neck of the tooth down to the two roots.'))+
+   '<div class="choices"><button class="choice" data-rx="0"><em>A</em>'+t46('畫面左側','Left side of the image')+'</button><button class="choice" data-rx="1"><em>B</em>'+t46('畫面右側','Right side of the image')+'</button></div>';
+  if(reply)out+=feedback(t46('這是遠心根','That is the distal root'),t46('右下 46 的近心方向朝向前牙，也就是這張圖的右側。再試一次。','On tooth 46, mesial points toward the anterior teeth, to the right in this image. Try again.'),true)
+ }
+ if(step===1){
+  out+=prompt(t46('一道暗影代表一條根管嗎？','Does one dark line mean one canal?'),t46('你找到了近心根。看框內的縱向暗影，只看這個方向，能確定根管數嗎？','You found the mesial root. Look at the dark vertical line in the box. Can you determine the number of canals from this projection alone?'));
+  out+=reply?feedback(reply==='2'?t46('判斷正確','Correct'):t46('證據還不夠','More evidence is needed'),t46('不同深度的結構可能投影到同一位置。換成橫切面，找找頰側和舌側。','Structures at different depths can overlap in a projection. Check the buccal and lingual sides in cross section.'),reply!=='2')+primary('verify',t46('切開同一高度核對','Check the same level in section')):
+  '<div class="choices">'+t46(['可以，只有一條','可以，一定有兩條','無法確定，管影可能重疊'],['Yes, there is just one.','Yes, there must be two.','No, the canals may overlap.']).map((s,i)=>'<button class="choice" data-rx="'+i+'">'+s+'</button>').join('')+'</div>'
+ }
+ if(step===2){
+  out+=prompt(t46('近心根裡有幾個管腔？','How many canal lumens are in the mesial root?'),t46('右圖從咬合面往根尖看。左圖虛線標出同一高度。只數近心根裡的紅色截面。','The section on the right looks from the occlusal surface toward the apices. The dashed line on the left marks the same level. Count only the red areas in the mesial root.'))+
+   '<div class="switches">'+t46(['一個','兩個','三個'],['One','Two','Three']).map((s,i)=>'<button data-rx="'+i+'">'+s+'</button>').join('')+'</div>';
+  if(reply)out+=feedback('',t46('先找畫面右方較寬的近心根。只看這一根裡彼此分開的紅色區域。','Find the broader mesial root on the right of the section. Count the separate red areas in that root alone.'),true)
+ }
+ if(step===3){
+  out+=prompt(t46('近心兩管，遠心一管','Two mesial canals and one distal canal'),t46('這個高度的近心根有兩個管腔，從頰側投影時兩道影子重疊。試著偏轉 27°，再拖動切面比較。','At this level, the two mesial canals overlap in the buccal projection. Try the 27° oblique view and move the section to compare levels.'))+slider()+
+  feedback(t46('換一顆牙也會一樣嗎？','Would another tooth look the same?'),t46('本例兩根三管。有些近心根管會合流，遠心根也可能有兩管。單張投影或單一切面都無法代表完整路徑。','This model has two roots and three canals. Mesial canals may merge, and a distal root can contain two canals. One projection or section cannot show the full canal path.'))+primary('trace',t46('旋轉查看完整髓腔','Explore the pulp space in 3D'))
+ }
+ $('panel').innerHTML=out+'<button id="againFilm" class="link">'+t46('重做影像任務','Restart X-ray exercise')+'</button></div>';updateLevel()
 }
 function filmAnswer(id){
  if(step===0&&id==='1'){step=1;reply=''}
@@ -460,4 +546,34 @@ $('info').addEventListener('click',e=>{if(e.target===$('info')&&(e.clientX<$('in
 document.addEventListener('input',e=>{if(e.target.id==='depth')moveCut()});
 document.addEventListener('change',e=>{if(e.target.id==='depth'){cancelAnimationFrame(tracking);tracking=0;clearTimeout(timer);paint()}});
 new ResizeObserver(()=>{paint()}).observe($('model'));
-initMode('outer');refresh();
+// Localize the current scene in place. A language switch keeps the camera, slice,
+// selected structure, X-ray exercise and quiz answers intact.
+const staticText46=[...document.querySelectorAll('[data-en]')].map(el=>[el,el.textContent,el.dataset.en]);
+const staticAria46=[...document.querySelectorAll('[data-en-label]')].map(el=>{
+ const key=el.hasAttribute('alt')?'alt':'aria-label';
+ return [el,key,el.getAttribute(key),el.dataset.enLabel]
+});
+function translateAtlas(){
+ for(const [el,zh,en] of staticText46)el.textContent=t46(zh,en);
+ for(const [el,key,zh,en] of staticAria46){
+  el.setAttribute(key,t46(zh,en));
+  if(el.hasAttribute('title'))el.title=t46(zh,en)
+ }
+ for(const section of ['manual','refs']){
+  $(section).replaceChildren($(section+t46('-zh','-en')).content.cloneNode(true))
+ }
+ const dialogButton=document.querySelector('[data-info="'+($('manual').hidden?'refs':'manual')+'"]');
+ $('dialogtitle').textContent=dialogButton.title;
+ document.querySelector('.brand').href=Locale.url('index.html?fdi=46');
+ document.querySelector('.backLabel').hidden=Locale.en;
+ document.querySelector('.latin').hidden=Locale.en;
+ document.title=t46('右下第一大臼齒｜拾課牙體解剖','Mandibular right first molar | ClassPick Dental Anatomy');
+ document.querySelector('[property="og:title"]').content=document.title;
+ const desc=t46('用右下第一大臼齒的 3D 模型練習牙尖辨識、分層解剖與模擬 X 光對照。','Explore the mandibular right first molar (FDI 46) in 3D. Identify cusps, examine sections and compare simulated X-rays with canal anatomy.');
+ for(const el of document.querySelectorAll('meta[name="description"],meta[property="og:description"]'))el.content=desc;
+ modes=translatedModes();angles=translatedAngles();questions=t46(originalQuestions,questionsEn);
+ refresh()
+}
+initMode('outer');
+Locale.bind(translateAtlas);
+

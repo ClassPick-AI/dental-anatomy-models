@@ -271,3 +271,81 @@ body[data-tab=atlas] #pins .anchor{pointer-events:none}
  .stage .letter{width:30px;height:30px;font-size:14px}
  .stagehead#viewtitle{gap:4px}
 }
+/* Bilingual controls. Reserve one compact row for each set of view buttons. */
+.brand strong{font:inherit}
+.guide #language{border:1px solid #c7d3ce;padding:0 13px;color:#185c56;border-radius:22px;font-weight:650;font-size:14px}
+.guide #language:hover{background:#e5eee9}
+:lang(en).brand{font-size:20px;letter-spacing:-.02em}
+html:lang(en) h1{font-size:clamp(24px,2vw,32px);line-height:1.14;letter-spacing:-.02em}
+html:lang(en) .label{font-size:15px;letter-spacing:0}
+html:lang(en) .label.compact{font-size:13px;padding:5px 4px}
+html:lang(en) .piece{white-space:normal;height:auto;min-height:45px;padding:7px 0;line-height:1.28}
+html:lang(en) .readout{gap:5px}
+html:lang(en) .readout output{text-align:center}
+html:lang(en) .stagehead>*{letter-spacing:0}
+html:lang(en) .layers button{white-space:normal;font-size:13px;line-height:1.15}
+html:lang(en) .layers{grid-template-columns:repeat(4,minmax(0,1fr))}
+html:lang(en) #views button{padding-inline:clamp(9px,1.1vw,18px)}
+html:lang(en) .summary{line-height:1.55}
+html:lang(en) .task h2{line-height:1.26}
+html:lang(en) .spread{flex-wrap:wrap}
+html:lang(en) .questionhead{letter-spacing:0}
+html:lang(en) #tip{letter-spacing:0}
+html:lang(en) dialog p,html:lang(en) dialog li{line-height:1.6}
+@media(max-width:1190px){
+ .guide span{display:none}
+}
+@media(min-width:1051px) and (max-width:1240px){
+ html:lang(en) .zoom{right:158px}
+ html:lang(en) body[data-tab=quiz] .zoom{right:18px}
+}
+@media(max-width:1049px){
+ html:lang(en) #views button{padding-inline:8px;font-size:13px}
+ .guide{gap:3px}
+ .guide #language{padding:0 10px}
+}
+@media(max-width:1024px) and (orientation:landscape) and (min-width:701px){
+ html:lang(en) h1{font-size:21px}
+ html:lang(en) .layers button{font-size:12px}
+ html:lang(en) #views button{padding-inline:7px}
+ html:lang(en) .guide{gap:0}
+ html:lang(en) .readout{font-size:12px}
+ html:lang(en) .label.compact{font-size:12px}
+}
+@media(max-width:850px) and (orientation:portrait), (max-width:700px){
+ html:lang(en) h1{font-size:19px}
+ html:lang(en) .brand{font-size:18px}
+ .guide #language{height:35px;font-size:13px;margin-right:4px}
+ html:lang(en) #views button{padding-inline:clamp(6px,1.9vw,16px)}
+ html:lang(en) .summary{line-height:1.52}
+ html:lang(en) #tip{text-align:center}
+ html:lang(en) #views{max-width:calc(100vw - 12px)}
+ html:lang(en) .piece{min-height:43px}
+}
+@media(max-width:425px){
+ html:lang(en) #views button{font-size:12px;padding:0 5px;min-width:0;flex:1 1 auto}
+ html:lang(en) .stagehead #viewtitle{gap:5px}
+ html:lang(en) h1{font-size:clamp(16px,4.25vw,18px)}
+ html:lang(en) .label.compact{font-size:12px}
+ header{padding-inline:12px}
+ .guide{gap:0}
+}
+@media(max-width:374px){
+ .brand span{display:none}
+ html:lang(en) #views button{padding:0 4px;font-size:11.5px}
+ html:lang(en) #views{gap:0}
+ html:lang(en) h1{font-size:16px}
+ html:lang(en) #tip{font-size:11px}
+ html:lang(en) .stagehead #viewtitle i{display:none}
+ html:lang(en) .stagehead #viewtitle{font-size:11px}
+ html:lang(en) .layers button{font-size:12px}
+ html:lang(en) .readout{font-size:12px}
+ html:lang(en) .identity{column-gap:7px}
+ html:lang(en) .identity .eyebrow b{padding-inline:6px}
+}
+@media(max-width:349px){
+ html:lang(en) #views button{font-size:11px;padding:0 3px}
+ html:lang(en) .stagehead #viewtitle{max-width:44vw}
+ html:lang(en) .guide #language{padding-inline:8px}
+}
+

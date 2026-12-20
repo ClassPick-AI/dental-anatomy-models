@@ -20,12 +20,12 @@ const symbols={
 const icon=k=>`<i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"><path d="${symbols[k]}"/></svg></i>`;
 all('[data-icon]').forEach(i=>i.outerHTML=icon(i.dataset.icon));
 const cams=[new Stage($('a')),new Stage($('b'))],codes=Object.keys(positions);
-const base=id=>String(positions[id].base),data=id=>notes[base(id)],spec=id=>toothData(id).s;
+const base=id=>String(positions[id].base),data=id=>(Locale.en?notesEN:notes)[base(id)],spec=id=>toothData(id).s;
 const side=id=>isRight(id)?1:-1,sign=id=>isTop(id)?-1:1,index=id=>Number(id[1]);
 const names=['','正中門齒','側門齒','犬齒','第一小臼齒','第二小臼齒','第一大臼齒','第二大臼齒','第三大臼齒','正中乳門齒','乳側門齒','乳犬齒','第一乳臼齒','第二乳臼齒'];
 const english=['','central incisor','lateral incisor','canine','first premolar','second premolar','first molar','second molar','third molar','central incisor','lateral incisor','canine','first molar','second molar'];
-const nn=id=>index(id)+(isChild(id)?8:0),short=id=>names[nn(id)],quad=id=>(isRight(id)?'右':'左')+(isTop(id)?'上':'下');
-const nameOf=id=>quad(id)+short(id),en=id=>(isTop(id)?'Maxillary ':'Mandibular ')+(isRight(id)?'right ':'left ')+(isChild(id)?'primary ':'')+english[nn(id)];
+const nn=id=>index(id)+(isChild(id)?8:0),short=id=>Locale.en?titleCase(english[nn(id)]):names[nn(id)],quad=id=>(isRight(id)?'右':'左')+(isTop(id)?'上':'下');
+const nameOf=id=>Locale.en?en(id):quad(id)+short(id),en=id=>(isTop(id)?'Maxillary ':'Mandibular ')+(isRight(id)?'right ':'left ')+(isChild(id)?'primary ':'')+english[nn(id)];
 const mirror=id=>'021436587'[id[0]]+id[1],nextGen=id=>index(id)<6?String(+id+(isChild(id)?-40:40)):null;
 const partners={11:12,12:11,13:43,14:15,15:14,16:17,17:16,18:17,41:42,42:41,43:13,44:43,45:44,46:47,47:46,48:47,51:52,52:51,53:13,54:55,55:16,81:82,82:81,83:53,84:85,85:46};
 function similar(id){let v=String(partners[base(id)]);return isRight(id)?v:mirror(v)}
@@ -49,101 +49,146 @@ const isQuiz=()=>tab==='quiz',cur=()=>quiz.questions[quiz.i],subject=()=>isQuiz(
 const arch=()=>tab==='arch'||isQuiz()&&cur().type==='loc';
 const pair=()=>tab==='pair',target=()=>pair()&&slot===1?B:A;
 const isCross=()=>mode==='cross'||mode==='film',visible=id=>isChild(id)===isChild(subject())&&(jaw==='both'||(jaw==='up')===isTop(id));
-const deepLink=()=>`<a class="btn blocklink" href="case46.html">${icon('film')}46 專題 · 從 X 光追到根管 ${icon('arrow')}</a>`;
+const tr=Locale.t;
+const plural=(n,noun)=>n+' '+noun+(+n===1?'':'s');
+const counts=id=>tr(`${spec(id)[4]} 根 / ${spec(id)[5]} 條主根管`,`${plural(spec(id)[4],'root')} / ${plural(spec(id)[5],'main canal')}`);
+const titleCase=str=>str.charAt(0).toUpperCase()+str.slice(1);
+const englishSubtitle=s=>Locale.en?'':`<div class="english" lang="en">${s}</div>`;
+const deepLink=()=>`<a class="btn blocklink" href="${Locale.url('case46.html')}">${icon('film')}${tr('46 專題 · 從 X 光追到根管','Tooth 46 · Trace the canals on X-rays')} ${icon('arrow')}</a>`;
 function notify(t){
  clearTimeout(ttl);$('toasts').textContent=t;ttl=setTimeout(()=>$('toasts').textContent='',2350)
 }
 function renderChart(){
  $('chart').hidden=isQuiz();if(isQuiz()){$('chart').innerHTML='';return}
- $('chart').innerHTML=`<div class="keyline"><span>R　患者右側</span><div class="charttools"><button data-act="notation" title="切換編碼">${american?'Universal':'FDI 牙位圖'} ${icon('swap')}</button><button data-info="picklist">放大選牙</button></div><span>患者左側　L</span></div>
+ const notation=american?'Universal':tr('FDI 牙位圖','FDI');
+ $('chart').innerHTML=`<div class="keyline"><span>${tr('R　患者右側','Patient’s right')}</span><div class="charttools"><button data-act="notation" title="${tr('切換編碼','Switch numbering system')}">${notation} ${icon('swap')}</button><button data-info="picklist">${tr('放大選牙','Tooth picker')}</button></div><span>${tr('患者左側　L','Patient’s left')}</span></div>
  <div class="numbers" style="--n:${milk?5:8}">${chartRow(milk).flat().map(id=>id?
- `<button data-id="${id}" aria-label="FDI ${id} ${nameOf(id)}" title="${id}　${nameOf(id)}" class="${pair()&&id===B?'secondary ':''}${studied.has(id)?'done':''}" ${flag(id===A)}>${american?universal(id):id}</button>`:'<span class="bar"></span>').join('')}</div>`;
+ `<button data-id="${id}" aria-label="${american?'Universal '+universal(id)+', ':''}FDI ${id} ${nameOf(id)}" title="FDI ${id} · ${nameOf(id)}" class="${pair()&&id===B?'secondary ':''}${studied.has(id)?'done':''}" ${flag(id===A)}>${american?universal(id):id}</button>`:'<span class="bar"></span>').join('')}</div>`;
 }
 function toolsBar(){
  $('cellB').hidden=!pair();$('plate').hidden=mode!=='film';
- const age=`<div class="tabs">${btn('age',0,'恆牙 <b>32</b>',!milk)}${btn('age',1,'乳牙 <b>20</b>',milk)}</div>`;
- $('toolrow').innerHTML=isQuiz()?`<div class="tools">辨識練習　<b>${quiz.i+1} / ${quiz.questions.length}</b></div><div class="tools">${isChild(subject())?'乳牙':'恆牙'} · ${({loc:'牙弓定位',shape:'外形辨識',count:'橫切辨識',film:'投影核對',succ:'乳恆替換'})[cur().type]}</div>`:
- age+(arch()?btn('act','gum',icon(gum?'eye':'hide')+(gum?'隱藏牙齦':'顯示牙齦'),undefined,'ghost'):pair()?`<div class="tools">正在選 <b>${slot?'B':'A'}</b> · 同步旋轉</div>`:`<div class="tools"><b>${A}</b> ${nameOf(A)}</div>`);
- let presets=arch()?{iso:'立體',face:'正面',right:'右側',left:'左側',up:'上顎',down:'下顎'}:{iso:'立體',face:index(subject())<=3?'唇側':'頰側',back:isTop(subject())?'顎側':'舌側',mesial:'近心',distal:'遠心',top:index(subject())<=3?'切端':'咬合'};
- if(pair())presets={iso:'立體',face:'唇頰',back:'舌顎',mesial:'近心',distal:'遠心',top:'冠端'};
- if(isQuiz()&&arch())presets={[jaw]:jaw==='up'?'上顎':'下顎'};
- if(isCross())presets={top:'正視切面',iso:'立體',face:'唇頰側',back:'舌顎側'};
+ const age=`<div class="tabs">${btn('age',0,tr('恆牙','Permanent')+' <b>32</b>',!milk)}${btn('age',1,tr('乳牙','Primary')+' <b>20</b>',milk)}</div>`;
+ const tests=tr({loc:'牙弓定位',shape:'外形辨識',count:'橫切辨識',film:'投影核對',succ:'乳恆替換'},
+                {loc:'Location',shape:'Morphology',count:'Cross section',film:'X-ray',succ:'Succession'});
+ const name=Locale.en?(isChild(A)?'Primary ':'')+english[nn(A)]:nameOf(A);
+ $('toolrow').innerHTML=isQuiz()?`<div class="tools">${tr('辨識練習','Quiz')} <b>${quiz.i+1} / ${quiz.questions.length}</b></div><div class="tools">${isChild(subject())?tr('乳牙','Primary'):tr('恆牙','Permanent')} · ${tests[cur().type]}</div>`:
+ age+(arch()?btn('act','gum',icon(gum?'eye':'hide')+(gum?tr('隱藏牙齦','Hide gums'):tr('顯示牙齦','Show gums')),undefined,'ghost'):
+ pair()?`<div class="tools">${tr('正在選','Editing')} <b>${slot?'B':'A'}</b> · ${tr('同步旋轉','Linked')}</div>`:
+ `<div class="tools selectedName"><b>${A}</b><span>${Locale.en?titleCase(name):name}</span></div>`);
+ const ant=index(subject())<=3;
+ let presets=arch()?tr({iso:'立體',face:'正面',right:'右側',left:'左側',up:'上顎',down:'下顎'},
+                     {iso:'3D',face:'Front',right:'Right',left:'Left',up:'Upper',down:'Lower'}):
+    tr({iso:'立體',face:ant?'唇側':'頰側',back:isTop(subject())?'顎側':'舌側',mesial:'近心',distal:'遠心',top:ant?'切端':'咬合'},
+       {iso:'3D',face:ant?'Labial':'Buccal',back:isTop(subject())?'Palatal':'Lingual',mesial:'Mesial',distal:'Distal',top:ant?'Incisal':'Occlusal'});
+ if(pair())presets=tr({iso:'立體',face:'唇頰',back:'舌顎',mesial:'近心',distal:'遠心',top:'冠端'},
+                       {iso:'3D',face:'Facial',back:'Lingual',mesial:'Mesial',distal:'Distal',top:'Crown'});
+ if(isQuiz()&&arch())presets={[jaw]:jaw==='up'?tr('上顎','Upper'):tr('下顎','Lower')};
+ if(isCross())presets=tr({top:'正視切面',iso:'立體',face:'唇頰側',back:'舌顎側'},{top:'Section',iso:'3D',face:'Facial',back:'Lingual'});
  $('views').innerHTML=Object.entries(presets).map(([k,t])=>btn('view',k,t,view===k)).join('');
- $('zoom').innerHTML=tool('act','in','plus','放大')+tool('act','out','minus','縮小')+tool('act','reset','home','重設視角');
+ $('zoom').innerHTML=tool('act','in','plus',tr('放大','Zoom in'))+tool('act','out','minus',tr('縮小','Zoom out'))+tool('act','reset','home',tr('重設視角','Reset view'));
 }
 function heading(id){
- return `<div class="split"><div class="meta"><span class="code">FDI ${id}</span>Universal ${universal(id)}</div><div class="navbtns">${tool('act','prev','left','前一顆')+tool('act','next','right','下一顆')}</div></div>
- <h1>${nameOf(id)}${index(id)===8?' (智齒)':''}</h1><div class="english" lang="en">${en(id)}</div>`
+ return `<div class="split"><div class="meta"><span class="code">FDI ${id}</span>Universal ${universal(id)}</div><div class="navbtns">${tool('act','prev','left',tr('前一顆','Previous tooth'))+tool('act','next','right',tr('下一顆','Next tooth'))}</div></div>
+ <h1>${nameOf(id)}${index(id)===8?tr(' (智齒)',' (wisdom tooth)'):''}</h1>${englishSubtitle(en(id))}`
 }
 function hero(id){
- let [,,,,r,c]=spec(id);
- return `<div class="hero"><div class="thumb"><button data-tab="single" aria-label="放大${nameOf(id)}"><canvas id="thumb"></canvas></button></div><div class="facts">
- ${[['牙冠',nCusp(id)?nCusp(id)+' 個主尖':'切緣'],['牙根',r+' 根'],['主根管',c+' 條']].map(([l,v])=>`<div class="fact">${l}<b>${v}</b></div>`).join('')}</div></div>`
+ const [,,,,r,c]=spec(id),n=nCusp(id);
+ const facts=tr([['牙冠',n?n+' 個主尖':'切緣'],['牙根',r+' 根'],['主根管',c+' 條']],
+                [['Crown',n?plural(n,'cusp'):'Incisal edge'],['Roots',r],['Main canals',c]]);
+ return `<div class="hero"><div class="thumb"><button data-tab="single" aria-label="${tr('放大','Explore ')+nameOf(id)}"><canvas id="thumb"></canvas></button></div><div class="facts">
+ ${facts.map(([l,v])=>`<div class="fact">${l}<b>${v}</b></div>`).join('')}</div></div>`
 }
 function archInfo(){
- return heading(A)+hero(A)+btn('tab','single',icon('tooth')+'單牙解剖 '+icon('arrow'),undefined,'mainbtn')+
- btn('act','compare',icon('pair')+'比較 '+A+' 與 '+similar(A),undefined,'minor')+
- `<div class="block"><h2>先看哪裡？</h2><p>${data(A).look}</p><p class="subtle">數量為這顆原創模型的配置，個體可有差異。</p></div>
- <div class="block"><h3>全口觀察</h3>${jaw==='both'?`<label class="gap">小開口<input id="gap" type="range" min="2" max="23" value="${gap}" aria-label="上下顎展示間距">大開口</label>`:''}
- <p class="subtle">拖曳旋轉，點選牙齒或圖上的編號。牙齦與牙間距為教學示意，無法判讀咬合接觸。${milk?'乳牙呈現完整牙根。':''}</p></div>${deepLink()}`
+ return heading(A)+hero(A)+btn('tab','single',icon('tooth')+tr('單牙解剖','Explore this tooth')+' '+icon('arrow'),undefined,'mainbtn')+
+ btn('act','compare',icon('pair')+tr(`比較 ${A} 與 ${similar(A)}`,`Compare ${A} and ${similar(A)}`),undefined,'minor')+
+ `<div class="block"><h2>${tr('先看哪裡？','What to look for')}</h2><p>${data(A).look}</p><p class="subtle">${tr('數量為這顆原創模型的配置，個體可有差異。','Counts describe this model. Individual anatomy varies.')}</p></div>
+ <div class="block"><h3>${tr('全口觀察','Explore the arches')}</h3>${jaw==='both'?`<label class="gap">${tr('小開口','Narrow')}<input id="gap" type="range" min="2" max="23" value="${gap}" aria-label="${tr('上下顎展示間距','Gap between arches')}">${tr('大開口','Wide')}</label>`:''}
+ <p class="subtle">${tr('拖曳旋轉，點選牙齒或圖上的編號。牙齦與牙間距為教學示意，無法判讀咬合接觸。','Drag to rotate. Select a tooth on the model or the chart. Gingiva and spacing are schematic. Occlusal contacts cannot be assessed.') }${milk?tr('乳牙呈現完整牙根。',' Primary roots are shown before resorption.'):''}</p></div>${deepLink()}`
 }
 function layers(){
- const opts={outer:'外形',long:'縱切',cross:'橫切',pulp:'髓腔'};if(!pair())opts.film='X 光';
- return `<div class="lay" style="grid-template-columns:repeat(${Object.keys(opts).length},1fr)">${Object.entries(opts).map(([k,t])=>btn('mode',k,icon(k==='outer'?'tooth':k)+t,mode===k)).join('')}</div>`+slider()+
- (mode==='outer'?'':`<div class="legend">${(mode==='pulp'?[['#b63229','髓腔與根管']]:[['#fff8de','琺瑯質'],['#efb05c','牙本質'],['#ac2628','髓腔']]).map(([c,l])=>`<span><b style="background:${c}"></b>${l}</span>`).join('')}</div>`)
+ const opts=tr({outer:'外形',long:'縱切',cross:'橫切',pulp:'髓腔'},{outer:'Surface',long:'Long axis',cross:'Cross',pulp:'Pulp'});
+ if(!pair())opts.film=tr('X 光','X-ray');
+ const descriptions={outer:'External anatomy',long:'Longitudinal section',cross:'Cross section',pulp:'Pulp cavity and root canals',film:'Simulated X-ray'};
+ const legend=mode==='pulp'?[['#b63229',tr('髓腔與根管','Pulp chamber and root canals')]]:[['#fff8de',tr('琺瑯質','Enamel')],['#efb05c',tr('牙本質','Dentin')],['#ac2628',tr('髓腔','Pulp cavity')]];
+ return `<div class="lay" style="grid-template-columns:repeat(${Object.keys(opts).length},minmax(0,1fr))">${Object.entries(opts).map(([k,t])=>`<button data-mode="${k}" ${flag(mode===k)} title="${tr(t,descriptions[k])}" aria-label="${tr(t,descriptions[k])}">${icon(k==='outer'?'tooth':k)}${t}</button>`).join('')}</div>`+slider()+
+ (mode==='outer'?'':`<div class="legend">${legend.map(([c,l])=>`<span><b style="background:${c}"></b>${l}</span>`).join('')}</div>`)
 }
 function depthName(){
+ if(Locale.en)return mode==='long'?(offset===0?'Center':Math.abs(offset)+'% '+(offset>0?'facial':'lingual')):
+    (deep<0?-deep+'% coronal':deep===0?'Cervical level':deep+'% apical');
  return mode==='long'?(offset===0?'中央':(offset>0?'偏唇頰側 ':'偏舌顎側 ')+Math.abs(offset)+'%'):(deep<0?'向牙冠 '+-deep+'%':deep===0?'牙頸基準':'向根尖 '+deep+'%')
 }
 function slider(){
  if(!isCross()&&mode!=='long')return '';
  let l=mode==='long';
- return `<div class="split"><h3>${l?'縱切位置':'橫切位置'}</h3><span id="depth" class="subtle">${depthName()}</span></div>
- <label class="gap">${l?'舌顎':'牙冠'}<input type="range" id="depthRange" min="-82" max="85" aria-label="切面位置" value="${l?offset:deep}">${l?'唇頰':'根尖'}</label>`
+ return `<div class="split sectionLabel"><h3>${l?tr('縱切位置','Longitudinal section'):tr('橫切位置','Cross section')}</h3><span id="depth" class="subtle">${depthName()}</span></div>
+ <label class="gap">${l?tr('舌顎','Lingual'):tr('牙冠','Crown')}<input type="range" id="depthRange" min="-82" max="85" aria-label="${tr('切面位置','Section position')}" value="${l?offset:deep}">${l?tr('唇頰','Facial'):tr('根尖','Apex')}</label>`
 }
-function angleButtons(){return `<div class="tabs light">${btn('angle',0,'正投影',!angle)+btn('angle',1,'斜投影 27°',!!angle)}</div>`}
+function angleButtons(){return `<div class="tabs light">${btn('angle',0,tr('正投影','Straight on'),!angle)+btn('angle',1,tr('斜投影 27°','Oblique 27°'),!!angle)}</div>`}
+const sectionPrompt=()=>tr('點切面辨認組織。彎曲根管不一定全在同一切面。','Tap the section to identify tissue. A curved canal may pass out of the section plane.');
 function singleInfo(){
  const {look,feature:f,vary}=data(A);
  return heading(A)+layers()+tubeLinks()+
- (mode==='film'?angleButtons()+`<p class="subtle">虛線與左圖橫切位置相同。切換投影，看看重疊的管影能否分開。此圖是同模型的模擬投影，沒有使用病人影像。</p>`:'')+
- `<div id="detail" class="inlineinfo" role="status">${mode==='outer'?'點牙冠或牙根，查看中英文名稱。':mode==='pulp'?'點紅色髓腔，區分髓室和根管。':'點切面辨認組織。彎曲根管不一定全在同一切面。'}</div>
- <div class="block"><h2>${f[0]}</h2><div class="english" lang="en">${f[1]}</div><p>${f[2]}</p>${btn('act','focus',icon('focus')+'定位到特徵視角',undefined,'link')}</div>
- <div class="note"><strong>本例 · ${spec(A)[4]} 根 / ${spec(A)[5]} 條主根管</strong>${vary}</div>
- ${btn('act','compare',icon('pair')+'和 '+similar(A)+' 並排看',undefined,'minor')}${A==='46'?deepLink():''}
- <div class="block"><h3>外形辨識</h3><p>${look}</p><p class="subtle">綠點標記本次已開啟的牙位。</p></div>`
+ (mode==='film'?angleButtons()+`<p class="subtle">${tr('虛線與左圖橫切位置相同。切換投影，看看重疊的管影能否分開。此圖是同模型的模擬投影，沒有使用病人影像。','The dashed line marks the section on the left. Change the angle and see if overlapping canals separate. This simulation uses the same model and contains no patient images.')}</p>`:'')+
+ `<div id="detail" class="inlineinfo" role="status">${mode==='outer'?tr('點牙冠或牙根，查看中英文名稱。','Tap the crown or root to identify it.'):mode==='pulp'?tr('點紅色髓腔，區分髓室和根管。','Tap the red space to distinguish the pulp chamber from the root canals.'):sectionPrompt()}</div>
+ <div class="block"><h2>${f[0]}</h2>${englishSubtitle(f[1])}<p>${f[2]}</p>${btn('act','focus',icon('focus')+tr('定位到特徵視角','Show this landmark'),undefined,'link')}</div>
+ <div class="note"><strong>${tr('本例','This model')} · ${counts(A)}</strong>${vary}</div>
+ ${btn('act','compare',icon('pair')+tr('和 '+similar(A)+' 並排看','Compare with '+similar(A)),undefined,'minor')}${A==='46'?deepLink():''}
+ <div class="block"><h3>${tr('外形辨識','Recognizing this tooth')}</h3><p>${look}</p><p class="subtle">${tr('綠點標記本次已開啟的牙位。','Green dots mark teeth you’ve explored in this session.')}</p></div>`
 }
 function pairInfo(){
- const m=nextGen(A);
- const tip=B===mirror(A)?'左右同名牙由同一牙型鏡射。從唇頰側找出朝中線的近心面，再切到冠端看輪廓反轉。':
- B===m?('同一象限的 '+(isChild(A)?A:B)+' 由 '+(isChild(A)?B:A)+' 接替。'+(index(A)>3?'乳臼齒的後繼牙是恆小臼齒。恆大臼齒在乳牙列後方萌發。':'觀察乳牙與恆牙的牙冠比例，乳牙模型保留未吸收的牙根。')):
- B===similar(A)?data(A).compare:A===similar(B)?data(B).compare:'兩顆使用相同比例。先比較牙冠輪廓，再換到髓腔看根管走向。';
- return `<div class="split"><h1 style="margin:0">並排比較</h1>${btn('act','swap',icon('swap')+'互換',undefined,'link')}</div><div class="pairsel">${[A,B].map((id,i)=>btn('slot',i,`<span class="paircode">${'AB'[i]}　${id}</span>${nameOf(id)}`,i===slot)).join('')}</div>
- <p class="subtle">先選 A 或 B，再點牙位圖換牙。兩顆等比例顯示。</p>${layers()}<div class="note">${tip}</div>
- ${[A,B].map(id=>`<div class="pairinfo"><h3>${id}　${short(id)} · ${spec(id)[4]} 根 ${spec(id)[5]} 管</h3><span lang="en">${en(id)}</span>${data(id).look}</div>`).join('')}
- <div class="block"><h3>以 ${A} 為基準</h3>${[[similar(A),'相似牙'],[mirror(A),'對側同名牙'],[m,'乳恆替換']].filter(a=>a[0]).map(([id,l])=>btn('partner',id,l+'　'+A+' / '+id,undefined,'minor')).join('')}</div>`
+ const m=nextGen(A),child=isChild(A)?A:B,adult=isChild(A)?B:A;
+ const tip=B===mirror(A)?tr('左右同名牙由同一牙型鏡射。從唇頰側找出朝中線的近心面，再切到冠端看輪廓反轉。','These contralateral teeth are mirror images. In the facial view, identify the mesial surfaces facing the midline. Switch to the crown view to compare the outlines.'):
+ B===m?tr(`同一象限的 ${child} 由 ${adult} 接替。`+(index(A)>3?'乳臼齒的後繼牙是恆小臼齒。恆大臼齒在乳牙列後方萌發。':'觀察乳牙與恆牙的牙冠比例，乳牙模型保留未吸收的牙根。'),
+ `Tooth ${adult} replaces ${child} in the same quadrant. `+(index(A)>3?'Permanent premolars replace primary molars. Permanent molars erupt behind the primary teeth.':'Compare the crown proportions. The primary tooth is shown before root resorption.')):
+ B===similar(A)?data(A).compare:A===similar(B)?data(B).compare:tr('兩顆使用相同比例。先比較牙冠輪廓，再換到髓腔看根管走向。','Both teeth are shown at the same scale. Compare the crown outlines, then select Pulp to trace the canals.');
+ return `<div class="split"><h1 style="margin:0">${tr('並排比較','Compare teeth')}</h1>${btn('act','swap',icon('swap')+tr('互換','Swap'),undefined,'link')}</div><div class="pairsel">${[A,B].map((id,i)=>btn('slot',i,`<span class="paircode">${'AB'[i]}　${id}</span>${nameOf(id)}`,i===slot)).join('')}</div>
+ <p class="subtle">${tr('先選 A 或 B，再點牙位圖換牙。兩顆等比例顯示。','Select A or B, then pick a tooth on the chart. Both teeth use the same scale.')}</p>${layers()}<div class="note">${tip}</div>
+ ${[A,B].map(id=>`<div class="pairinfo"><h3>${id} · ${short(id)}</h3>${Locale.en?'':`<span lang="en">${en(id)}</span>`}<span>${counts(id)}</span>${data(id).look}</div>`).join('')}
+ <div class="block"><h3>${tr(`以 ${A} 為基準`,`Compare with ${A}`)}</h3>${[[similar(A),tr('相似牙','Similar tooth')],[mirror(A),tr('對側同名牙','Opposite side')],[m,tr('乳恆替換','Succession')]].filter(a=>a[0]).map(([id,l])=>btn('partner',id,l+'　'+A+' / '+id,undefined,'minor')).join('')}</div>`
 }
 
 function shuffle(list){let a=[...list];for(let n=a.length-1;n>0;n--){let j=Math.floor(Math.random()*(n+1));[a[n],a[j]]=[a[j],a[n]]}return a}
+// Store stable tooth IDs and counts. Only the presentation depends on language.
 function question(id,type){
  const opts=codes.filter(n=>isChild(n)===isChild(id)&&isTop(id)===isTop(n)&&n!==id);
- let q={id,type},d=index(id),r=spec(id)[5],truth=id;
- if(type==='loc'){
-  q.text='點出'+nameOf(id);q.hint='直接點牙弓，或選出 FDI 編號。患者右側在正視圖的左邊。';
-  q.choices=shuffle([id,...shuffle(opts).slice(0,3)]);q.explain=`${id} 是${nameOf(id)}。從患者${quad(id)}的中線往後數第 ${d} 顆。`
- }else if(type==='shape'){
-  q.text='這是哪一顆'+(isTop(id)?'上顎':'下顎')+(isChild(id)?'乳牙':'恆牙')+'？';q.hint='轉動模型，比較切緣、牙尖、輪廓與牙根。';
-  truth=short(id);q.choices=shuffle([truth,...shuffle(opts.filter(n=>n[0]===id[0])).slice(0,3).map(short)]);q.explain=nameOf(id)+' ('+id+')。'+data(id).look
- }else if(type==='succ'){
-  q.text='哪顆恆牙接替 '+id+'？';q.hint=nameOf(id)+'，請用 FDI 編號作答。';
-  truth=nextGen(id);q.choices=shuffle([truth,...shuffle(codes.filter(n=>n[0]===truth[0]&&n!==truth)).slice(0,3)]);
-  q.explain=nameOf(id)+'由'+nameOf(truth)+' ('+truth+') 接替。恆大臼齒在乳牙列後方萌發。'
- }else{
-  const film=type==='film';q.text=film?'預測虛線處有幾條主根管？':'這個切面有幾條主根管？';
-  q.hint=film?'先比對兩個角度的模擬 X 光。可選擇顯示橫切面再作答，投影本身未必能確定數量。':'看根長 58% 處的紅色區域。只計這個模型的管腔。';
-  truth=r+' 條';q.choices=seq(4).map(n=>n+' 條');q.explain=`${nameOf(id)} (${id}) 在這個切面可見 ${r} 條主根管。${film?'不同深度的管道投影可重疊，需回到橫切面確認。':''}${data(id).vary}`
- }
- q.truth=truth;return q
+ const truth=type==='succ'?nextGen(id):['count','film'].includes(type)?String(spec(id)[5]):id;
+ const alternatives=type==='succ'?codes.filter(n=>n[0]===truth[0]&&n!==truth):
+                    type==='shape'?opts.filter(n=>n[0]===id[0]):opts;
+ const choices=['count','film'].includes(type)?seq(4).map(String):shuffle([truth,...shuffle(alternatives).slice(0,3)]);
+ return {id,type,truth,choices};
 }
+function answerText(q,v){
+ if(q.type==='shape')return short(v);
+ if(q.type==='film'||q.type==='count')return tr(v+' 條',plural(v,'canal'));
+ return v;
+}
+function questionText(q){
+ const {id,type,truth}=q,d=index(id),r=spec(id)[5],name=nameOf(id);
+ if(type==='loc')return {
+  text:tr('點出'+name,'Find the '+name.toLowerCase()),
+  hint:tr('直接點牙弓，或選出 FDI 編號。患者右側在正視圖的左邊。','Tap the arch or choose an FDI number. In the front view, the patient’s right is on your left.'),
+  explain:tr(`${id} 是${name}。從患者${quad(id)}的中線往後數第 ${d} 顆。`,`FDI ${id} is the ${name.toLowerCase()}. Count ${d} teeth from the midline in the patient’s ${isTop(id)?'upper':'lower'} ${isRight(id)?'right':'left'} quadrant.`)
+ };
+ if(type==='shape')return {
+  text:tr('這是哪一顆'+(isTop(id)?'上顎':'下顎')+(isChild(id)?'乳牙':'恆牙')+'？',`Which ${isTop(id)?'maxillary':'mandibular'} ${isChild(id)?'primary':'permanent'} tooth is this?`),
+  hint:tr('轉動模型，比較切緣、牙尖、輪廓與牙根。','Rotate the model. Look for an incisal edge or cusps, then compare the outline and roots.'),
+  explain:name+' ('+id+')'+tr('。','. ')+data(id).look
+ };
+ if(type==='succ')return {
+  text:tr(`哪顆恆牙接替 ${id}？`,`Which permanent tooth replaces ${id}?`),
+  hint:tr(name+'，請用 FDI 編號作答。',name+'. Choose the FDI number of its successor.'),
+  explain:tr(`${name}由${nameOf(truth)} (${truth}) 接替。恆大臼齒在乳牙列後方萌發。`,`The ${en(truth).toLowerCase()} (${truth}) replaces the ${en(id).toLowerCase()}. Permanent molars erupt behind the primary teeth.`)
+ };
+ const film=type==='film';
+ return {
+  text:film?tr('預測虛線處有幾條主根管？','How many main canals do you expect at the dashed line?'):tr('這個切面有幾條主根管？','How many main canals are visible in this section?'),
+  hint:film?tr('先比對兩個角度的模擬 X 光。可選擇顯示橫切面再作答，投影本身未必能確定數量。','Compare both simulated X-ray views. You can reveal the cross section before answering. Overlapping canals can make the count uncertain.'):tr('看根長 58% 處的紅色區域。只計這個模型的管腔。','Look for red spaces at 58% of the root length. Count only the canals shown in this model.'),
+  explain:tr(`${name} (${id}) 在這個切面可見 ${r} 條主根管。${film?'不同深度的管道投影可重疊，需回到橫切面確認。':''}`,
+    `This section of the ${en(id).toLowerCase()} (${id}) shows ${plural(r,'main canal')}. ${film?'Canals at different depths may overlap on a projection. Check the cross section to verify the count. ':''}`)+data(id).vary
+ };
+}
+
 const pickOne=a=>a[Math.floor(Math.random()*a.length)];
 function start(review){
  const ids=order(milk),back=ids.filter(id=>index(id)>3);
@@ -158,20 +203,27 @@ function nextQuestion(){
 }
 function testInfo(){
  const n=quiz.questions.length,score=quiz.questions.filter(q=>q.pass).length,q=cur(),done=q.choice!==undefined;
- const sum=`<div class="split"><span class="code">${quiz.i+1} / ${n}</span><span class="meta">答對 ${score} 題</span></div>
+ const sum=`<div class="split"><span class="code">${quiz.i+1} / ${n}</span><span class="meta">${tr(`答對 ${score} 題`,`${score} correct`)}</span></div>
  <div class="tally">${quiz.questions.map((a,i)=>`<b class="${a.choice!==undefined?a.pass?'pass':'fail':i===quiz.i?'now':''}"></b>`).join('')}</div>`;
- if(quiz.end)return sum+`<h1 class="quiztitle">${score===n?'全部答對':'回到模型找線索'}</h1><p>${score===n?'換一套齒列，看看你能否辨認更多牙型。':'展開答錯的題目，核對解剖特徵後再試一次。'}</p>`+
- (score<n?btn('act','retry','重練錯題',undefined,'mainbtn'):'')+btn('act','restart','再抽五題',undefined,'minor')+
- quiz.questions.map(t=>`<details class="note ${t.pass?'':'miss'}"><summary>${t.pass?'答對':'再看一次'}　${t.text}</summary><p>${t.explain}</p>${btn('study',t.id,'看 '+t.id+' 的單牙解剖 '+icon('arrow'),undefined,'link')}</details>`).join('');
- return sum+`<h1 class="quiztitle">${q.text}</h1><p>${q.hint}</p>`+
- (q.type==='film'?angleButtons()+(done||q.reveal?'':btn('act','reveal','顯示橫切面',undefined,'link')):'')+
- `<div class="answers">${q.choices.map((v,i)=>`<button data-answer="${v}" ${done?'disabled':''} class="${done?v===q.truth?'correct':v===q.choice?'wrong':'':''}"><b>${'ABCD'[i]}</b>${v}</button>`).join('')}</div>`+
- (done?`<div role="status" class="note ${q.pass?'':'miss'}"><strong>${q.pass?'答對了':'你選了 '+q.choice+'，答案是 '+q.truth}</strong>${q.explain}</div>`+btn('act','advance',quiz.i+1===n?'看練習結果':'下一題 '+icon('arrow'),undefined,'mainbtn'):'')
+ if(quiz.end)return sum+`<h1 class="quiztitle">${score===n?tr('全部答對','All correct'):tr('回到模型找線索','Review the clues')}</h1><p>${score===n?tr('換一套齒列，看看你能否辨認更多牙型。','Switch dentitions to try a different set of teeth.'):tr('展開答錯的題目，核對解剖特徵後再試一次。','Expand any missed question. Check the anatomy, then try again.')}</p>`+
+ (score<n?btn('act','retry',tr('重練錯題','Retry missed questions'),undefined,'mainbtn'):'')+btn('act','restart',tr('再抽五題','New set of five'),undefined,'minor')+
+ quiz.questions.map(t=>{
+  const {text,explain}=questionText(t);
+  return `<details class="note ${t.pass?'':'miss'}"><summary>${t.pass?tr('答對','Correct'):tr('再看一次','Review')} · ${text}</summary><p>${explain}</p>${btn('study',t.id,tr('看 '+t.id+' 的單牙解剖 ','Explore tooth '+t.id+' ')+icon('arrow'),undefined,'link')}</details>`
+ }).join('');
+ const {text,hint,explain}=questionText(q);
+ const correct=answerText(q,q.truth),selected=done?answerText(q,q.choice):'';
+ return sum+`<h1 class="quiztitle">${text}</h1><p>${hint}</p>`+
+ (q.type==='film'?angleButtons()+(done||q.reveal?'':btn('act','reveal',tr('顯示橫切面','Reveal cross section'),undefined,'link')):'')+
+ `<div class="answers">${q.choices.map((v,i)=>`<button data-answer="${v}" ${done?'disabled':''} class="${done?v===q.truth?'correct':v===q.choice?'wrong':'':''}"><b>${'ABCD'[i]}</b>${answerText(q,v)}</button>`).join('')}</div>`+
+ (done?`<div role="status" class="note ${q.pass?'':'miss'}"><strong>${q.pass?tr('答對了','Correct'):tr(`你選了 ${selected}，答案是 ${correct}`,`You chose ${selected}. The answer is ${correct}.`)}</strong>${explain}</div>`+btn('act','advance',quiz.i+1===n?tr('看練習結果','See results'):tr('下一題 ','Next question ')+icon('arrow'),undefined,'mainbtn'):'')
 }
 function reply(v){
  if(!isQuiz()||cur().choice!==undefined)return;
- const q=cur();q.choice=v;q.pass=v===q.truth;q.reveal=true;resetView();refresh();notify(q.pass?'答對了':'答案是 '+q.truth)
+ const q=cur();q.choice=v;q.pass=v===q.truth;q.reveal=true;resetView();refresh();
+ notify(q.pass?tr('答對了','Correct'):tr('答案是 ','Answer · ')+answerText(q,q.truth))
 }
+
 function configure(v){
  view=v;scale=1;dx=dy=0;tapped=null;focused=false;
  if(arch()){
@@ -224,7 +276,7 @@ function mark(cam,x,y,text,el,shift,across=false){
  const ex=across?clamp(x+(x<w/2?1:-1)*w*.315,Math.min(88,w*.25),w-Math.min(88,w*.25)):
  clamp(x+(x<w/2?-1:1)*(w<460?13:42),r+3,w-r-4);
  const ey=clamp(y+(shift||((y>h/2?-1:1)*h*.2)),19,h-19);
- el.innerHTML=`<svg width="100%" height="100%"><path d="M${x} ${y}L${ex} ${ey}" stroke="#fcf2dc" stroke-width="1.3"/><circle cx="${x}" cy="${y}" r="3.4" fill="#f27849" stroke="white" stroke-width="1.3"/></svg><div class="tip" style="left:${ex}px;top:${ey}px">${text}</div>`
+ el.innerHTML=`<svg width="100%" height="100%"><path d="M${x} ${y}L${ex} ${ey}" stroke="#fcf2dc" stroke-width="1.3"/><circle cx="${x}" cy="${y}" r="3.4" fill="#f27849" stroke="white" stroke-width="1.3"/></svg><div class="tip${across?' annotation':''}" style="left:${ex}px;top:${ey}px">${text}</div>`
 }
 function pointerToTooth(cam,id,el){
  let x=0,y=0,n=0;
@@ -236,8 +288,8 @@ function pointerToTooth(cam,id,el){
 }
 function compass(cam){
  const mat=cam.mat;
- const labels=arch()?['L','上','前']:[side(subject())>0?'M':'D',isTop(subject())?'根':'冠',index(subject())<=3?'唇':'頰'];
- $('orient').innerHTML=`<svg viewBox="0 0 72 72" aria-label="方向指引">${[0,1,2].map(i=>{
+ const labels=arch()?tr(['L','上','前'],['L','S','A']):[side(subject())>0?'M':'D',isTop(subject())?tr('根','R'):tr('冠','C'),index(subject())<=3?tr('唇','La'):tr('頰','B')];
+ $('orient').innerHTML=`<svg viewBox="0 0 72 72" aria-label="${tr('方向指引','Orientation')}">${[0,1,2].map(i=>{
   const x=mat[i],y=-mat[3+i],c=['#ffab86','#abd7c5','#e6f5f4'][i];
   return Math.hypot(x,y)<.58?'':`<path d="M36 36l${x*20} ${y*20}" stroke="${c}" stroke-width="2"/><text x="${36+x*28}" y="${40+y*28}" fill="${c}" text-anchor="middle" font-size="12" font-weight="600">${labels[i]}</text>`
  }).join('')}<circle cx="36" cy="36" r="3" fill="#fff"/></svg>`
@@ -279,9 +331,9 @@ function hasGeometry(){
  panel.hidden=false;
  missing.forEach(requestTooth);
  if(missing.some(k=>failedTeeth.has(k))){
-  panel.innerHTML='<span>牙體資料載入中斷</span><button id="retryLayer">重試</button>';
+  panel.innerHTML=`<span>${tr('牙體資料載入中斷','Could not load this tooth')}</span><button id="retryLayer">${tr('重試','Retry')}</button>`;
   $('retryLayer').onclick=()=>{missing.forEach(k=>failedTeeth.delete(k));requestDraw()};
- }else panel.innerHTML='<span>正在載入單牙細節…</span>';
+ }else panel.innerHTML=`<span>${tr('正在載入單牙細節…','Loading tooth details…')}</span>`;
  return false
 }
 function draw(fast=false){
@@ -297,10 +349,10 @@ function draw(fast=false){
    if(selected&&!fast)pointerToTooth(cam,selected,el)
   }else if(isQuiz()&&mode==='film'&&!cur().reveal){
    cam.ctx.clearRect(0,0,cam.canvas.width,cam.canvas.height);
-   el.innerHTML='<div class="tip" style="left:50%;top:50%">先看右圖<span>作答後核對切面</span></div>'
+   el.innerHTML=`<div class="tip" style="left:50%;top:50%">${tr('先看右圖','Check the X-ray')}<span>${tr('作答後核對切面','Then verify the section')}</span></div>`
   }else{
    cam.draw(n,mode==='film'?'cross':mode,cut(n),fast);cam.finish();
-   if(pair())el.innerHTML=`<div class="tag"><b>${'AB'[i]} · ${n}</b>${short(n)}</div>`;
+   if(pair())el.innerHTML=`<div class="tag"><b>${'AB'[i]} · ${n}</b><span class="tagName">${short(n)}</span></div>`;
    else if(focused){
     const u=data(n).feature,[x,y]=cam.project(world(n,keyPoints[base(n)]));
     mark(cam,x,y,u[0],el,(y>cam.canvas.clientHeight/2?-1:1)*cam.canvas.clientHeight*.235,true);
@@ -334,7 +386,7 @@ function refresh(top=false){
  if(tab==='single')studied.add(A);
  toolsBar();renderChart();
  $('readout').innerHTML=(isQuiz()?testInfo:pair()?pairInfo:arch()?archInfo:singleInfo)()+
- `<div class="block"><p class="subtle">教學模型 · 待牙醫教師複核<br>僅供形態學習，不供診斷或治療規劃。</p>${btn('info','sources','來源與限制 '+icon('book'),undefined,'link')}</div>`;
+ `<div class="block"><p class="subtle">${tr('教學模型 · 待牙醫教師複核<br>僅供形態學習，不供診斷或治療規劃。','Teaching model · Dental faculty review pending<br>For anatomy study only. Unsuitable for diagnosis or treatment planning.')}</p>${btn('info','sources',tr('來源與限制 ','Sources and limitations ')+icon('book'),undefined,'link')}</div>`;
  if(top)scrollTo(0,0);
  thumb();requestDraw()
 }
@@ -361,16 +413,34 @@ function select(id,fromArch=false){
 function world(id,[x,y,z]){return [x*side(id),y*sign(id),z]}
 function tubeLinks(){
  if(!isCross()&&mode!=='pulp')return '';
- return '<div class="jumps"><span>根長 58% 定位</span>'+Object.keys(canalPoints[base(A)]).map(k=>btn('canal',k,k==='C'?'主根管':k,false)).join('')+'</div>'
+ return '<div class="jumps"><span>'+tr('根長 58% 定位','At 58% of root length')+'</span>'+Object.keys(canalPoints[base(A)]).map(k=>btn('canal',k,k==='C'?tr('主根管','Main canal'):k,false)).join('')+'</div>'
 }
 function showCanal(k){
  if(mode==='pulp')mode='cross';
  deep=58;configure('top');refresh();
- const [zh,eng]=canals[k],pt=world(A,canalPoints[base(A)][k]);
- tapped={xyz:pt,label:zh+'<span>'+eng+'</span>'};
- all('[data-canal]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.canal===k));
- $('detail').innerHTML='<strong>'+zh+'</strong>　<span lang="en">'+eng+'</span><br>由牙頸基準往根尖 58%，正視本例管腔。'
+ const [zh,eng]=canals[k];
+ tapped={xyz:world(A,canalPoints[base(A)][k]),zh,eng,k,about:'由牙頸基準往根尖 58%，正視本例管腔。'};
+ showTerm(tapped)
 }
+const tissueNotes={
+ 'Pulp chamber':'The coronal pulp space can extend toward the cusps or incisal edge.',
+ 'Root canal':'Trace the canal toward the root apex. The number, curvature and branching of canals can vary.',
+ 'Pulp cavity':'At the neck of the tooth, the pulp chamber leads into the root canals.',
+ 'Enamel':'Enamel covers the anatomical crown. It appears ivory in section.',
+ 'Root surface':'Cementum is not shown as a separate layer.',
+ 'Dentin':'The amber tissue surrounds the pulp cavity and forms most of the tooth.',
+ 'Cervical region':'Look for the junction of the crown and root.',
+ 'Anatomical crown':'Rotate from the facial to the lingual or palatal side to study the crown contour.',
+ 'Root':'Trace the root from the neck of the tooth to the apex. Rotate to check for a division.'
+};
+function showTerm({zh,eng,k,about}){
+ tapped.label=tr(zh+'<span lang="en">'+eng+'</span>',eng);
+ const desc=k?'The section is 58% of the way from the cervical reference level to the apex.':tissueNotes[eng];
+ all('[data-canal]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.canal===k));
+ $('detail').innerHTML=tr(`<strong>${zh}</strong>　<span lang="en">${eng}</span><br>${about}`,`<strong>${eng}</strong><br>${desc}`);
+ requestDraw();
+}
+
 function changeAge(m){
  if(m===milk)return;
  milk=m;
@@ -408,16 +478,71 @@ function openDialog(d){
  if(d==='picklist'){
   $('picklist').innerHTML=[0,1].map(j=>{
    const row=chartRow(milk)[j],n=milk?5:8;
-   return '<h3>'+(j?'下顎':'上顎')+(milk?'乳牙':'恆牙')+'</h3>'+[row.slice(0,n).reverse(),row.slice(-n)].map((ids,i)=>
-    '<p>患者'+(i?'左':'右')+'側 · 從中線向後</p><div class="bigteeth">'+ids.map(id=>btn('choose',id,american?universal(id):id,id===target())).join('')+'</div>').join('')
-  }).join('')+'<p class="subtle">目前使用 '+(american?'Universal':'FDI')+' 編號。選牙後可回到原畫面繼續操作。</p>'
+   const title=tr((j?'下顎':'上顎')+(milk?'乳牙':'恆牙'),(j?'Lower':'Upper')+(milk?' primary teeth':' permanent teeth'));
+   return '<h3>'+title+'</h3>'+[row.slice(0,n).reverse(),row.slice(-n)].map((ids,i)=>
+    '<p>'+tr('患者'+(i?'左':'右')+'側 · 從中線向後','Patient’s '+(i?'left':'right')+' · From the midline back')+'</p><div class="bigteeth">'+ids.map(id=>btn('choose',id,american?universal(id):id,id===target())).join('')+'</div>').join('')
+  }).join('')+'<p class="subtle">'+tr('目前使用 '+(american?'Universal':'FDI')+' 編號。選牙後可回到原畫面繼續操作。','Using '+(american?'Universal':'FDI')+' numbering. Select a tooth to return to your current view.')+'</p>'
  }
-
  $('sources').hidden=d!=='sources';$('guide').hidden=d!=='guide';
- $('heading').querySelector('h2').textContent=d==='sources'?'來源與限制':d==='picklist'?'放大選牙':'操作說明';
+ $('heading').querySelector('h2').textContent=d==='sources'?tr('來源與限制','Sources and limitations'):d==='picklist'?tr('放大選牙','Tooth picker'):tr('操作說明','How to use the atlas');
  $('modal').showModal();$('modal').scrollTop=0
 }
-$('bibliography').innerHTML=citations.map(([n,url,description])=>`<li><a href="${url}" target="_blank" rel="noopener noreferrer">${n}</a><br>${description}</li>`).join('');
+const guideZH=$('guide').innerHTML,sourcesZH=$('sources').innerHTML;
+const guideEN=`<h3>Find the patient’s right and left</h3>
+<p>When you face the patient, their right is on your left. The chart stays in that orientation as the model rotates. In FDI notation, the first digit identifies the quadrant. Starting at the patient’s upper right, move to the upper left, lower left and lower right. Permanent quadrants run from 1 to 4, primary quadrants from 5 to 8. The second digit counts teeth from the midline.</p>
+<p>Switch to Universal numbering to start at the upper right third molar (1). Follow the upper arch to 16, then the lower arch from the patient’s left (17) to the right (32). Primary teeth follow the same path, from A to T. Tooth IDs in the lessons and quizzes use FDI.</p>
+<h3>Three short exercises</h3>
+<ol><li>Select 46 on the chart and choose Lower. Count the cusps on 46 and 47. Hide the gums to count the roots.</li><li>Compare 46 and 47 in the crown view. Find the small distal cusp on 46, then compare the cross sections. Try 16 and 26 to see how features on opposite sides mirror each other.</li><li>Compare 85 with 45. Which class of permanent tooth replaces a primary molar? Open Quiz to practice.</li></ol>
+<h3>Using the model</h3>
+<p>Tap a tooth or its number. Tooth picker opens a larger chart. Drag to rotate, pinch or scroll to zoom, and Shift-drag to pan. With the model focused, use the arrow keys, + or − and Home. Compare rotates both teeth together at the same scale.</p>
+<p>The compass for the arches uses L for the patient’s left, S for superior and A for anterior. On a single tooth, M and D mean mesial and distal. R and C point toward the root and crown. La and B refer to the labial and buccal surfaces.</p>
+<p>Tap a view again to reset it. Cross sections are positioned relative to root length and show the apical portion. Longitudinal sections look inward from the facial surface. Curved canals may pass out of the section plane. The X-rays are simulated from the same geometry for teaching.</p>
+`,sourcesEN=`<h3>What the model shows</h3>
+<p>ClassPick created 26 tooth forms and mirrored them across the midline to show 32 permanent and 20 primary teeth in separate dentitions. Each form illustrates one arrangement of cusps, roots and main canals. Primary roots are shown before physiological resorption. Third molars vary considerably.</p>
+<p>The gingiva and arches are schematic, with space between teeth and jaws for visibility. The model omits mixed dentition, occlusal contacts, temporomandibular joint movement, alveolar bone and the periodontal ligament. Cementum is not a separate layer. Small branches, isthmuses and fine apical foramina are omitted.</p>
+<p>Each simulated X-ray is a contrast-enhanced projection weighted by tissue thickness. It contains no patient image or adjacent teeth. OralXrays-9 inspired the localization exercises. No three-dimensional geometry was derived from panoramic images.</p>
+<p>Review by dental faculty is pending. Use this atlas for studying morphology only. It is unsuitable for diagnosis, clinical measurements or treatment planning. Progress stays on this page. Your language choice is stored in this browser when available.</p>
+<h3>Downloads and attribution</h3>
+<p>The <a href="https://github.com/ClassPick-AI/dental-anatomy-models" target="_blank" rel="noopener noreferrer">ClassPick repository</a> includes GLB models of the 32 permanent teeth, 20 primary teeth and tooth 46. See the <a href="https://github.com/ClassPick-AI/dental-anatomy-models/blob/main/SOURCES.md" target="_blank" rel="noopener noreferrer">full reference list</a> for how we used each source.</p>
+<h3>Anatomy, numbering and variation</h3><ol id="bibliography"></ol>
+<p>ClassPick created the software, models, projections and icons. The atlas uses the ClassPick mark and system fonts. Third-party meshes, images and patient records are excluded. <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">3D models · CC BY 4.0</a></p>
+`;
+function translateStatic(){
+ const t=tr;
+ document.title=t('全口牙體解剖｜拾課','3D Dental Anatomy | ClassPick');
+ const desc=t('在瀏覽器旋轉 32 顆恆牙與 20 顆乳牙，點選單牙觀察外形、根管與切面，並排比較或遮標練習。','Explore 32 permanent and 20 primary teeth in 3D. Rotate each tooth, compare sections, trace canals and test your knowledge.');
+ document.querySelector('meta[name=description]').content=desc;
+ document.querySelector('meta[property="og:description"]').content=desc;
+ document.querySelector('meta[property="og:title"]').content=document.title;
+ const brand=document.querySelector('.brand');
+ brand.childNodes[1].nodeValue=t('拾課','ClassPick');
+ brand.querySelector('span').textContent=t('牙體解剖','Dental anatomy');
+ const labels=t(['全口牙列','單牙解剖','並排比較','辨識練習'],['Full mouth','Single tooth','Compare','Quiz']);
+ all('nav button').forEach((b,i)=>b.lastChild.nodeValue=labels[i]);
+ const refs=t('來源與限制','Sources and limitations');
+ document.querySelector('.help span').textContent=t('來源與限制','Sources');
+ for(const [sel,text] of [
+   ['nav',t('學習模式','Learning modes')],['.workspace',t('3D 觀察區','3D viewer')],
+   ['#a',t('牙列立體模型，方向鍵轉動，按加減鍵縮放，Home 重設','3D dental model. Rotate with arrow keys, zoom with plus and minus, reset with Home.')],
+   ['#b',t('第二顆牙的立體模型','Second 3D tooth')],['#views',t('視角','View presets')],
+   ['#chart',t('牙位選擇','Tooth chart')],['#readout',t('學習內容','Learning panel')],['#close',t('關閉','Close')],
+   ['.help [data-info=sources]',refs],['.help [data-info=guide]',t('操作說明','How to use the atlas')]]){
+   const el=document.querySelector(sel);el.setAttribute('aria-label',text);if(el.hasAttribute('title'))el.title=text;
+ }
+ $('ray').alt=t('單牙模擬投影','Simulated projection of one tooth');
+ document.querySelector('#plate span').textContent=t('模擬 X 光','Simulated X-ray');
+ $('guide').innerHTML=t(guideZH,guideEN);
+ $('sources').innerHTML=t(sourcesZH,sourcesEN);
+ $('bibliography').innerHTML=t(citations,citationsEN).map(([n,url,description])=>`<li><a href="${url}" target="_blank" rel="noopener noreferrer">${n}</a><br>${description}</li>`).join('');
+}
+translateStatic();
+window.addEventListener('languagechange-dental',()=>{
+ const opened=all('#readout details').map(d=>d.open);
+ notify('');translateStatic();refresh();
+ if(tapped&&tab==='single')showTerm(tapped);
+ all('#readout details').forEach((d,i)=>d.open=!!opened[i]);
+});
+
 $('close').onclick=()=>$('modal').close();
 document.addEventListener('click',e=>{
  const t=e.target.closest('button');if(!t||t.disabled)return;
@@ -443,7 +568,7 @@ document.addEventListener('input',e=>{
  else if(t.id==='depthRange'){
   if(mode==='long')offset=+t.value;else deep=+t.value;
   $('depth').textContent=depthName();tapped=null;
-  if($('detail'))$('detail').textContent='點切面辨認組織。彎曲根管不一定全在同一切面。';
+  if($('detail'))$('detail').textContent=sectionPrompt();
   all('[data-canal]').forEach(el=>el.setAttribute('aria-pressed',false))
  }else return;
  requestDraw(true)
@@ -467,8 +592,7 @@ function inspect(cam,x,y){
  c===3?(j>0?['琺瑯質','Enamel','覆蓋牙冠外表，切面呈象牙白色。']:['牙根表面','Root surface','牙骨質未獨立分層。']):
  c===4?['牙本質','Dentin','琥珀色區域包圍髓腔，構成牙體大部分體積。']:
  Math.abs(j)<.42?['牙頸部','Cervical region','牙冠與牙根交界附近。']:j>0?['牙冠','Anatomical crown','從唇頰側轉到舌顎側，觀察牙冠外形。']:['牙根','Root','從牙頸追到根尖，旋轉模型確認是否分叉。'];
- focused=false;tapped={xyz:[X,Y,Z],label:`${zh}<span>${eng}</span>`};
- $('detail').innerHTML=`<strong>${zh}</strong>　<span lang="en">${eng}</span><br>${about}`;requestDraw()
+ focused=false;tapped={xyz:[X,Y,Z],zh,eng,about};showTerm(tapped)
 }
 function zoom(r){scale=clamp(scale*r,.55,4.5);requestDraw(true)}
 function rotateBy(h,v){

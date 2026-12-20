@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-Hant-TW">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8"><script src="locale.js?v=bilingual1"></script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="在瀏覽器旋轉 32 顆恆牙與 20 顆乳牙，點選單牙觀察外形、根管與切面，並排比較或遮標練習。">
 <link rel="canonical" href="https://classpick-ai.github.io/dental-anatomy-models/">
 <meta property="og:title" content="全口牙體解剖｜拾課">
@@ -11,14 +11,14 @@
 <meta property="og:image" content="https://raw.githubusercontent.com/ClassPick-AI/dental-anatomy-models/main/preview.jpg">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#143434">
-<title>全口牙體解剖｜拾課</title><link rel="icon" href="mark.svg"><link rel="stylesheet" href="mouth.css">
+<title>全口牙體解剖｜拾課</title><link rel="icon" href="mark.svg"><link rel="stylesheet" href="mouth.css?v=bilingual1">
 <script defer src="arch.js"></script>
-<script defer src="readings.js"></script><script defer src="landmarks.js"></script><script defer src="engine.js"></script><script defer src="mouth.js"></script>
+<script defer src="readings.js"></script><script defer src="notes-en.js?v=bilingual1"></script><script defer src="landmarks.js"></script><script defer src="engine.js"></script><script defer src="mouth.js?v=bilingual1"></script>
 <script>
 window.addEventListener('error',function(e){
  const bar=document.getElementById('waiting');
  if(bar&&!window.dentalLoaded&&e.target?.tagName==='SCRIPT'){
-  bar.hidden=false;bar.innerHTML='<span>牙列載入中斷</span><button onclick="location.reload()">重新載入</button>';
+  bar.hidden=false;bar.innerHTML=window.Locale?.en?'<span>Could not load the atlas</span><button onclick="location.reload()">Reload</button>':'<span>牙列載入中斷</span><button onclick="location.reload()">重新載入</button>';
  }
 },true);
 </script></head>
@@ -31,13 +31,14 @@ window.addEventListener('error',function(e){
 <button data-tab="pair"><i data-icon="pair"></i>並排比較</button>
 <button data-tab="quiz"><i data-icon="quiz"></i>辨識練習</button>
 </nav>
-<div class="help"><button data-info="sources" aria-label="來源與限制" title="來源與限制"><i data-icon="book"></i><span>來源與限制</span></button><button data-info="guide" aria-label="操作說明" title="操作說明"><i data-icon="help"></i></button></div>
+<div class="help"><button type="button" id="language"></button><button data-info="sources" aria-label="來源與限制" title="來源與限制"><i data-icon="book"></i><span>來源與限制</span></button><button data-info="guide" aria-label="操作說明" title="操作說明"><i data-icon="help"></i></button></div>
 </header>
 <main>
 <section class="workspace" aria-label="3D 觀察區">
 <div class="stage">
  <div id="toolrow"></div>
- <div id="waiting" role="status" aria-live="polite"><span>正在載入全口牙列…</span></div>
+ <div id="waiting" role="status" aria-live="polite"><span id="firstLoad">正在載入全口牙列…</span></div>
+ <script>if(window.Locale?.en)document.getElementById('firstLoad').textContent='Loading the dental arches…';</script>
  <div id="space">
   <div class="viewport" id="cellA"><canvas id="a" tabindex="0" aria-label="牙列立體模型，方向鍵轉動，按加減鍵縮放，Home 重設"></canvas><div id="callA" class="overlay"></div></div>
   <div class="viewport" id="cellB" hidden><canvas id="b" tabindex="0" aria-label="第二顆牙的立體模型"></canvas><div id="callB" class="overlay"></div></div>
@@ -68,11 +69,11 @@ window.addEventListener('error',function(e){
 <p>拾課原創 26 種牙型，左右同名牙以鏡射呈現，分為 32 顆恆牙與 20 顆乳牙兩套。每種牙顯示一種牙尖、牙根與主根管組合。乳牙顯示完整牙根，未模擬生理性吸收。智齒有很大個體差異。</p>
 <p>牙弓和牙齦是示意排列，牙間與上下顎保留展示間距。未模擬混合齒列、真實咬合接觸、顳顎關節運動、牙槽骨與牙周膜。牙骨質未單獨分層。未呈現微小分支、峽部與精細根尖孔。</p>
 <p>影像為單牙模型的厚度加權模擬，經對比增強，沒有病人影像或鄰牙組織。OralXrays-9 僅供定位題型參考。未使用二維全景影像反推三維幾何。</p>
-<p>教材尚待牙醫教師專業複核，不供診斷、臨床測量或治療規劃。學習狀態只留在目前頁面，不蒐集個人資料。</p>
+<p>教材尚待牙醫教師專業複核，不供診斷、臨床測量或治療規劃。學習進度只留在目前頁面。瀏覽器允許時，會在本機記住你的語言選擇。</p>
 <h3>下載模型與查閱出處</h3>
 <p><a href="https://github.com/ClassPick-AI/dental-anatomy-models" target="_blank" rel="noopener noreferrer">拾課 GitHub 模型庫</a> 提供 32 顆恆牙、20 顆乳牙和 46 單牙 GLB 檔案。可查閱 <a href="https://github.com/ClassPick-AI/dental-anatomy-models/blob/main/SOURCES.md" target="_blank" rel="noopener noreferrer">完整參考來源及用途</a>。</p>
 <h3>形態、編碼與變異依據</h3><ol id="bibliography"></ol>
 <p>拾課製作程式、模型、投影和圖示。沿用拾課品牌標誌及裝置字型。內容依參考文獻重新編寫，未散布第三方網格、圖像或病例。<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">3D 模型授權 · CC BY 4.0</a></p>
 </div></dialog>
-<noscript>請開啟 JavaScript 以使用全口牙體解剖模型。</noscript>
+<noscript>Please enable JavaScript to explore the 3D dental atlas. 請開啟 JavaScript 以使用全口牙體解剖模型。</noscript>
 </body></html>
