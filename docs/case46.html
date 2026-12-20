@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#102f32"><meta name="description" content="用右下第一大臼齒的 3D 模型練習牙尖辨識、分層解剖與模擬 X 光對照。">
+<link rel="canonical" href="https://classpick-ai.github.io/dental-anatomy-models/case46.html">
+<meta property="og:title" content="右下第一大臼齒｜拾課牙體解剖">
+<meta property="og:description" content="用右下第一大臼齒的 3D 模型練習牙尖辨識、分層解剖與模擬 X 光對照。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://classpick-ai.github.io/dental-anatomy-models/case46.html">
+<meta property="og:image" content="https://raw.githubusercontent.com/ClassPick-AI/dental-anatomy-models/main/preview.jpg">
+<meta name="referrer" content="no-referrer">
+<title>右下第一大臼齒｜拾課牙體解剖</title>
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="atlas.css">
+<script defer src="tooth.js"></script><script defer src="render.js"></script><script defer src="atlas.js"></script></head>
+<body>
+<header><a class="brand" style="color:inherit;text-decoration:none" href="index.html?fdi=46" aria-label="回到全口牙列"><img src="mark.svg" width="32" height="32" alt="">全口<span>返回牙列</span></a>
+<nav id="tabs" aria-label="學習模式">
+<button data-tab="atlas" aria-pressed="true"><i data-i="cube"></i>3D 探索</button>
+<button data-tab="film"><i data-i="film"></i>X 光對照</button>
+<button data-tab="quiz"><i data-i="test"></i>遮標自測</button>
+</nav>
+<div class="guide"><button data-info="refs" title="來源與授權" aria-label="來源與授權"><i data-i="book"></i><span>來源與授權</span></button>
+<button data-info="manual" title="操作說明" aria-label="操作說明"><i data-i="help"></i></button></div></header>
+<main>
+<section class="stage" aria-label="互動觀察區">
+<div class="stagehead"><span id="viewtitle"></span><button id="hide"><i data-i="eye"></i>標示</button></div>
+<div class="viewbody">
+<div id="film" hidden><div id="plate"><img id="rx" src="film.png" alt="同一顆右下第一大臼齒模型的模擬 X 光投影"><div id="filmOverlay"></div></div></div>
+<div id="model">
+<canvas id="screen" tabindex="0" aria-label="右下第一大臼齒立體模型，拖曳或用方向鍵旋轉，加減鍵縮放，Home 復原"></canvas>
+<div id="pins"></div><div id="direction"></div>
+</div></div>
+<div class="zoom"><button data-cam="plus" aria-label="放大" title="放大"><i data-i="plus"></i></button>
+<button data-cam="minus" aria-label="縮小" title="縮小"><i data-i="minus"></i></button>
+<button data-cam="reset" aria-label="重設視角與切面" title="重設視角與切面"><i data-i="reset"></i></button>
+</div>
+<div class="floor"><div id="views" aria-label="標準視角"></div><div id="tip"></div></div>
+</section>
+<aside><div id="focus" aria-live="polite" hidden></div>
+<div class="identity">
+<div class="eyebrow"><b>FDI 46</b> 恆牙<span>·</span>下顎右側</div>
+<h1>右下第一大臼齒</h1><div class="latin" lang="en">Mandibular right first molar</div>
+<div id="dentition" role="img" aria-label="患者右下齒列，從中線起第六顆為 46"></div>
+</div>
+<div id="panel"></div>
+</aside>
+</main>
+<dialog id="info" aria-labelledby="dialogtitle"><div class="dhead"><h2 id="dialogtitle"></h2><button id="close" aria-label="關閉"><i data-i="close"></i></button></div>
+<div id="manual" hidden>
+<h3>先找遠心小牙尖</h3><p>切到「咬合面」，將自己想成從上方往下看患者右下齒列。畫面下方是頰側，右方是近心。沿兩條頰溝看過去，哪個小牙尖最靠後？點標示或牙面核對。</p>
+<h3>轉動與放大</h3><p>單指或滑鼠拖曳轉動，雙指捏合或滾輪縮放。雙指一起移動或按住 Shift 拖曳可平移。點回轉箭頭，回到這個模式的預設視角和切面。</p>
+<p>用 Tab 移到模型，方向鍵旋轉，Shift 加方向鍵平移，+ / − 縮放，Home 重設。也可用 Tab 和 Enter 選擇視角、結構或答案。</p>
+<h3>讀懂方向</h3><p>方向圖隨模型轉動。M 近心、D 遠心、B 頰側、L 舌側、O 咬合面、A 根尖。數值是模型座標，供切面前後比較。</p><h3>切到同一高度看證據</h3><p>縱切保留舌側，從頰側看切面。橫切保留根尖側，從咬合面往下看。切面只顯示當下穿過的結構。想追蹤整條路徑，切到「髓腔」轉動透明牙體。</p>
+<h3>教學範圍</h3><p>這是教學模型和模擬投影，尚待牙醫專業複核。無病人資料，不能用於臨床診斷、測量或治療規劃。練習作答只留在本頁，重開即清除。</p>
+</div>
+<div id="refs" hidden>
+<p>本例為原創教學模型，呈現五牙尖、兩根三管的一種組合。髓腔用紅色標出。琺瑯質與牙本質的色差為辨識而加強。牙骨質未單獨分層，未呈現牙周組織、微小側支、峽部與根尖孔的精細形態。</p>
+<h3>牙體外形與變異</h3>
+<ul>
+<li><a rel="noopener noreferrer" target="_blank" href="https://learning-space.uoa.edu.iq/materials/269">University of Al-Maarif · Dental Anatomy, Lecture 13 課程摘要</a> 與 <a rel="noopener noreferrer" target="_blank" href="https://www.uobabylon.edu.iq/eprints/publication_4_3719_92.pdf">University of Babylon · Permanent Mandibular Molars</a>，核對左右、牙尖、發育溝與兩根外形。</li>
+<li><a rel="noopener noreferrer" target="_blank" href="https://mhcc.pressbooks.pub/app/uploads/sites/33/2021/09/4.15-Drawing-mandibular-1st-molar.pdf">Guidelines for Tooth Drawing，第 177 頁（MHCC 收錄）</a>，參考雕刻比例。</li>
+<li><a rel="noopener noreferrer" target="_blank" href="https://pubmed.ncbi.nlm.nih.gov/25146010/">Azim 等，2014</a>，參考髓室與根分叉的相對高度。<a rel="noopener noreferrer" target="_blank" href="https://pubmed.ncbi.nlm.nih.gov/21092807/">de Pablo 等，2010</a>，參考下顎第一大臼齒根管系統回顧。<a rel="noopener noreferrer" target="_blank" href="https://www4.vghtpe.gov.tw/clinmed/abst109/abst10907p389.htm">臺北榮總《下顎第一大臼齒根管治療的型態考量》</a>，核對變異與用語。</li>
+<li><a rel="noopener noreferrer" target="_blank" href="https://a-kato.agu.ac.jp/English/bottom.html">愛知學院大學 · Three-dimensional Tooth Models</a>，參考 FDI 46 模型與影像索引。<a rel="noopener noreferrer" target="_blank" href="https://sketchfab.com/3d-models/mandibular-first-molar-e1c919d6603846eca873154eeededdd6">University of Dundee, School of Dentistry · Mandibular First Molar</a>（<a rel="noopener noreferrer" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>），將左側模型鏡射後比對外形。兩者的模型與影像均未收錄。</li>
+</ul>
+<h3>從投影回到剖面</h3>
+<p><a rel="noopener noreferrer" target="_blank" href="https://openaccess.thecvf.com/content/CVPR2025/papers/Chen_OralXrays-9_Towards_Hospital-Scale_Panoramic_X-ray_Anomaly_Detection_via_Personalized_Multi-Object_CVPR_2025_paper.pdf">Chen 等 · OralXrays-9，CVPR 2025</a> 的全景片目標定位提供出題靈感。未使用資料集或論文圖像，也未由全景片反推立體形狀。</p>
+<p>本頁兩張單牙圖都由同一份立體模型按組織厚度加權投影，並做對比增強。它們是教學模擬，沒有鄰牙、齒槽骨或真實成像幾何。角度改變可影響根管影重疊，參照<a rel="noopener noreferrer" target="_blank" href="https://pubmed.ncbi.nlm.nih.gov/18215363/">投照角度研究</a>。</p>
+<h3>製作與權利</h3>
+<p>拾課 ClassPick 製作模型、程式、插圖與模擬投影。使用拾課品牌標誌及裝置字型。參考資料的權利歸原作者，未經牙醫專業審核，僅供學習。</p>
+</div>
+</dialog>
+<noscript>請啟用 JavaScript 以旋轉模型和練習。</noscript>
+</body></html>
